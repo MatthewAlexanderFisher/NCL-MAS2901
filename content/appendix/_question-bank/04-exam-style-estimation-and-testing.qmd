@@ -422,9 +422,11 @@ $\hat{\theta}'$ has a **smaller mean-squared error** than any unbiased estimator
 
 ::::
 
-::: {.callout-important .question appearance="minimal" data-tags="poisson lrt hypothesis-test exam-style" data-difficulty="2" #q-lrt-weather data-chapters="5 9" data-ready-after="9"}
+::: {.callout-important .question appearance="minimal" data-tags="poisson lrt hypothesis-test exam-style examinable" data-difficulty="2" #q-lrt-weather data-chapters="5 9" data-ready-after="9"}
 
 ## Question 68: Likelihood Ratio Test for Extreme Weather Events
+
+**Examinable** — One-parameter likelihood-ratio test for a Poisson rate.
 
 The number of extreme weather events observed over a year is denoted by $x$,  
 modelled as a Poisson random variable $X \sim \mathrm{Poisson}(\theta)$.
@@ -576,9 +578,11 @@ $$
 
 :::
 
-::: {.callout-important .question appearance="minimal" data-tags="exponential lrt hypothesis-test exam-style" data-difficulty="2" #q-lrt-lifespan data-chapters="5 9" data-ready-after="9"}
+::: {.callout-important .question appearance="minimal" data-tags="exponential lrt hypothesis-test exam-style examinable" data-difficulty="2" #q-lrt-lifespan data-chapters="5 9" data-ready-after="9"}
 
 ## Question 70: Likelihood Ratio Test for the Lifespan of a Magical Artefact
+
+**Examinable** — One-parameter likelihood-ratio test for an Exponential mean.
 
 The time (in years) until a magical artefact loses its power is modelled as an exponential random variable $X \sim \mathrm{Exponential}(1/\theta)$, where $\theta > 0$ is the mean lifespan.
 
@@ -606,7 +610,7 @@ against the alternative that the true lifespan differs.
 3. Show that the likelihood ratio statistic is
    $$
    \lambda(x) 
-   = \frac{5}{6} \, e^{-1/5},
+   = \frac{6}{5} \, e^{-1/5},
    $$
    and compute the observed statistic $T_{\mathrm{obs}} = -2 \log \lambda(x)$ to 3 significant figures.
 
@@ -669,33 +673,21 @@ $$
 = \frac{6}{5} e^{-1/5}.
 $$
 
-Thus:
-$$
-\lambda(x) = \frac{5}{6} e^{-1/5}.
-$$
-
-Then:
+The observed test statistic is
 $$
 T_{\mathrm{obs}} = -2 \log \lambda(x)
-= -2\left[\log(5/6) - \frac{1}{5}\right]
-= 0.514 \quad (\text{3 s.f.}).
+= 2\left[\frac{1}{5}-\log(6/5)\right]
+\approx 0.0354 \quad (\text{3 s.f.}).
 $$
 
 ---
 
 **4. Hypothesis decision**
 
-Under $H_0$, $T \sim \chi^2_1$ approximately.
-
-The $10\%$ upper-tail critical value is $2.71$.
-
-Since:
-$$
-T_{\mathrm{obs}} = 0.514 < 2.71,
-$$
-we **do not reject $H_0$** at the $10\%$ significance level.
-
-There is insufficient evidence that the artifact's lifespan differs from $50$ years.
+Using the large-sample approximation specified in the question, the $10\%$
+upper-tail critical value is $2.71$. Since $0.0354 < 2.71$, we **do not reject
+$H_0$**. There is insufficient evidence that the mean lifespan differs from
+$50$ years. With only one observation, the large-sample calibration may be poor.
 
 </details>
 
@@ -936,9 +928,11 @@ Therefore, $\hat{\theta}$ is a **consistent estimator** of $\theta$.
 :::
 
 
-::: {.callout-important .question appearance="minimal" data-tags="t-test hypothesis-test" data-difficulty="2" data-chapters="9" data-ready-after="9"}
+::: {.callout-important .question appearance="minimal" data-tags="t-test hypothesis-test non-examinable" data-difficulty="2" data-chapters="9" data-ready-after="9"}
 
 ## Question 73: Two-Sample $t$-Test for Difference in Means
+
+**Non-examinable** — Pooled two-sample $t$-test.
 
 Two regions in a country have taken different approaches to promoting healthy lifestyles.  
 We are interested in comparing the **mean systolic blood pressure** (in mm Hg) of adult females in the two regions, denoted by $\mu_1$ and $\mu_2$.
@@ -1266,9 +1260,11 @@ Therefore, $\hat{\theta}_2$ is preferred.
 
 ::::
 
-:::: {.callout-important .question appearance="minimal" data-tags="estimator bias t-test hypothesis-test exam-style" data-difficulty="3" data-chapters="4 9" data-ready-after="9" data-exam-slot="b-testing" data-exam-marks="20" data-exam-parts="5 4 11" data-exam-family="normal-mean-test"}
+:::: {.callout-important .question appearance="minimal" data-tags="estimator bias t-test hypothesis-test exam-style partly-examinable" data-difficulty="3" data-chapters="4 9" data-ready-after="9" data-exam-slot="b-testing" data-exam-marks="20" data-exam-parts="5 4 11" data-exam-family="normal-mean-test"}
 
 ## Question 77: Unbiasedness of the Sample Variance and Pooled Variance; Hypothesis Test for Means
+
+**Partly examinable** — Parts 1 and 2 on unbiasedness are examinable. The two-sample $t$-test in part 3 is non-examinable.
 
 ::: {.exam-prompt #bank-question-77}
 1. The sample variance for a random sample $X_1, X_2, \ldots, X_n$ can be written as  

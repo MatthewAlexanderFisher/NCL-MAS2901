@@ -775,7 +775,7 @@ window.Quarto = {
 <li>interpret posterior probability statements about a parameter;</li>
 <li>distinguish a credible interval from a confidence interval;</li>
 <li>explain why many credible sets can contain the same posterior probability; and</li>
-<li>construct and interpret a highest-density region in simple cases.</li>
+<li>explain what makes a credible interval a highest density interval (HDI).</li>
 </ul>
 </div>
 </div>
@@ -802,6 +802,7 @@ window.Quarto = {
 </div>
 </div>
 <p>For a continuous posterior distribution, there are generally infinitely many valid <span class="math inline">(1-\alpha)</span> credible sets, and often many credible intervals.</p>
+<p>One choice is an <strong>equal-tailed interval</strong>. For a <span class="math inline">95\%</span> equal-tailed interval, use the 2.5th and 97.5th posterior percentiles as the endpoints. This leaves <span class="math inline">2.5\%</span> of the posterior probability in each tail.</p>
 <hr>
 <details>
 <summary><strong>Explore non-unique credible sets</strong></summary>
@@ -1255,9 +1256,61 @@ window.Quarto = {
 <p>The first is Bayesian; the second is frequentist. Numerically identical endpoints do not make the interpretations identical.</p>
 </div>
 </div>
+<div class="callout callout-style-simple callout-caution no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
+<div id="exm-credible-interval-coin" class="example theorem">
+<p><span class="theorem-title"><strong>Example 8.1 (An equal-tailed credible interval for the coin)</strong></span> In <a href="../part2/6-bayes-inference.html#exm-biased-coin" class="quarto-xref">Example&nbsp;<span>6.4</span></a>, we observed one head in five tosses. With a uniform prior, the posterior distribution for the coin’s probability of heads, <span class="math inline">\theta</span>, was <span class="math inline">\mathrm{Beta}(2,5)</span>. Some posterior quantiles are given below.</p>
+<table class="table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Posterior percentile</th>
+<th style="text-align: right;">2.5th</th>
+<th style="text-align: right;">5th</th>
+<th style="text-align: right;">95th</th>
+<th style="text-align: right;">97.5th</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Value of <span class="math inline">\theta</span></td>
+<td style="text-align: right;">0.043</td>
+<td style="text-align: right;">0.063</td>
+<td style="text-align: right;">0.582</td>
+<td style="text-align: right;">0.641</td>
+</tr>
+</tbody>
+</table>
+<p>Use the table to report a <span class="math inline">95\%</span> equal-tailed credible interval for <span class="math inline">\theta</span> and interpret it in context.</p>
+<details>
+<summary><strong>Solution</strong></summary>
+<p>Splitting the remaining <span class="math inline">5\%</span> equally leaves <span class="math inline">2.5\%</span> in each tail. We therefore use the 2.5th and 97.5th percentiles, giving the interval <span class="math inline">[0.043,\,0.641]</span> to three decimal places.</p>
+<p>Given the five tosses, the Binomial model and the uniform prior, there is approximately <span class="math inline">95\%</span> posterior probability that this coin’s probability of heads lies between <span class="math inline">0.043</span> and <span class="math inline">0.641</span>.</p>
+</details>
+</div>
+</div>
+</div>
+</div>
 </section>
 <section id="highest-density-intervals" class="level2" data-number="8.3">
 <h2 data-number="8.3" class="anchored" data-anchor-id="highest-density-intervals"><span class="header-section-number">8.3</span> Highest Density Intervals</h2>
+<div id="wrn-nonexaminable-hdi-calculations" class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Warning&nbsp;8.1: Non-Examinable Content
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>You will only be examined on defining and interpreting credible sets and HDIs, and on using supplied posterior quantiles to report an equal-tailed credible interval.</p>
+<p>Deriving HDI endpoints analytically, as in the Beta and Normal examples below, is <strong>not examinable</strong>.</p>
+</div>
+</div>
 <div class="callout callout-style-simple callout-note no-icon">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
@@ -1265,7 +1318,7 @@ window.Quarto = {
 </div>
 <div class="callout-body-container">
 <div id="def-hdi" class="theorem definition">
-<p><span class="theorem-title"><strong>Definition 8.2 (Highest Density Region (HDR))</strong></span> A <span class="math inline">100(1-\alpha)\%</span> <strong>highest density region (HDR)</strong> for <span class="math inline">\theta</span> is the region</p>
+<p><span class="theorem-title"><strong>Definition 8.2 (Highest Density Region (HDR))</strong></span> A <span class="math inline">100(1-\alpha)\%</span> <strong>highest density region (HDR)</strong> is a credible set in which every included value has posterior density at least as high as every excluded value. We can express this using a density threshold <span class="math inline">\gamma</span>,</p>
 <p><span class="math display">
 C_\alpha = \{\theta :~ \pi(\theta \mid \underline{x}) \geq \gamma \},
 </span></p>
@@ -1653,7 +1706,7 @@ C_\alpha = (a,b)\cup(c,d)\cup(e,f), \quad a&lt;b&lt;c&lt;d&lt;e&lt;f.
 </div>
 <div class="callout-body-container">
 <div id="exm-hdi-beta" class="example theorem">
-<p><span class="theorem-title"><strong>Example 8.1 (Beta HDI)</strong></span> Suppose that the posterior distribution for <span class="math inline">\theta</span> is a <span class="math inline">\mathrm{Beta}(1,24)</span> distribution, with probability density function</p>
+<p><span class="theorem-title"><strong>Example 8.2 (Beta HDI, non-examinable calculation)</strong></span> Suppose that the posterior distribution for <span class="math inline">\theta</span> is a <span class="math inline">\mathrm{Beta}(1,24)</span> distribution, with probability density function</p>
 <p><span class="math display">
 \pi(\theta \mid \underline{x}) = 24(1-\theta)^{23}, \quad 0&lt;\theta&lt;1.
 </span></p>
@@ -1694,7 +1747,7 @@ b=1-\alpha^{1/24}.
 </div>
 <div class="callout-body-container">
 <div id="exm-hdi-normal" class="example theorem">
-<p><span class="theorem-title"><strong>Example 8.2 (Normal HDI)</strong></span> Suppose we have a random sample <span class="math inline">\underline{x}</span> from a <span class="math inline">\mathcal{N}(\mu,1/\tau)</span> distribution (where <span class="math inline">\tau</span> is known).</p>
+<p><span class="theorem-title"><strong>Example 8.3 (Normal HDI, non-examinable calculation)</strong></span> Suppose we have a random sample <span class="math inline">\underline{x}</span> from a <span class="math inline">\mathcal{N}(\mu,1/\tau)</span> distribution (where <span class="math inline">\tau</span> is known).</p>
 <p>Suppose the posterior distribution is</p>
 <p><span class="math display">
 \mu \mid \underline{x} \sim \mathcal{N}\!\left(\bar x,\; \tfrac{1}{n\tau}\right).
@@ -1728,9 +1781,9 @@ b=\bar x + \frac{z_{1-\alpha/2}}{\sqrt{n\tau}},
 </div>
 <div class="callout-body-container">
 <div id="exm-matched-bayes-skeleton-ci" class="example theorem">
-<p><span class="theorem-title"><strong>Example 8.3 (Revisiting the Skeleton-Length Example)</strong></span> In <a href="7-freq-interval-estimation.html#exm-normal-ci-known-var" class="quarto-xref">Example&nbsp;<span>7.1</span></a>, <span class="math inline">n=30</span>, <span class="math inline">\bar{x}=161.72</span> cm and the sampling variance was assumed known to be <span class="math inline">\sigma^2=100</span> cm<span class="math inline">^2</span>. Suppose a Bayesian analysis instead uses the prior <span class="math display">
+<p><span class="theorem-title"><strong>Example 8.4 (Revisiting the Skeleton-Length Example)</strong></span> In <a href="7-freq-interval-estimation.html#exm-normal-ci-known-var" class="quarto-xref">Example&nbsp;<span>7.1</span></a>, <span class="math inline">n=30</span>, <span class="math inline">\bar{x}=161.72</span> cm and the sampling variance was assumed known to be <span class="math inline">\sigma^2=100</span> cm<span class="math inline">^2</span>. Suppose a Bayesian analysis instead uses the prior <span class="math display">
 \mu\sim\mathcal N(160,25).
-</span> Find the posterior distribution and a <span class="math inline">95\%</span> credible interval.</p>
+</span> Find the posterior distribution and a <span class="math inline">95\%</span> equal-tailed credible interval. Interpret the interval in context.</p>
 <details>
 <summary><strong>Solution</strong></summary>
 <p>Because <span class="math inline">\bar X\mid\mu\sim\mathcal N(\mu,100/30)</span>, Normal–Normal conjugacy gives <span class="math display">

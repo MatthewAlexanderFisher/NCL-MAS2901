@@ -730,7 +730,7 @@ window.Quarto = {
 </tr>
 <tr class="odd">
 <td>evidence against a simple null</td>
-<td><span class="math inline">z</span>, <span class="math inline">t</span>, CLT or likelihood-ratio test</td>
+<td>known-variance Normal <span class="math inline">Z</span>-test or likelihood-ratio test</td>
 <td>choose the tail in advance; report the statistic, <span class="math inline">p</span>-value and contextual conclusion</td>
 </tr>
 <tr class="even">
@@ -2392,7 +2392,8 @@ Assessment Focus
 <li>Interpret the posterior distribution as the complete Bayesian update conditional on the stated model, prior and observed data.</li>
 <li>Define a credible region and explain why many regions can contain the same posterior mass.</li>
 <li>Define and interpret a highest-density region; understand that it may be disjoint for a multimodal posterior.</li>
-<li>Contrast posterior probability in a credible region with repeated-sampling coverage of a confidence procedure. Analytic HDI calculations are not examinable unless a question explicitly supplies the needed form.</li>
+<li>Report an equal-tailed credible interval from supplied posterior quantiles.</li>
+<li>Distinguish posterior probability in a credible region from repeated-sampling coverage of a confidence procedure. Analytic HDI calculations are non-examinable.</li>
 </ul>
 </details>
 <div class="revision-entry">
@@ -2452,10 +2453,8 @@ C_\alpha = \{\theta : \pi(\theta \mid \underline{x}) \ge \gamma\}
 </div>
 <details class="practice-details">
 <summary>
-<em> Computing HDIs — Practice Questions</em>
+<em>Worked HDI calculations (non-examinable)</em>
 </summary>
-<p><strong>Note:</strong> The examples below are provided for intuition and practice only. You will not be required to compute analytic HDIs in the exam.</p>
-<p>In the exam, HDIs will be assessed through understanding of the definition and interpretation of a Highest Density Interval in context, not through algebraic calculation.</p>
 <div class="smaller-table">
 <table class="table">
 <colgroup>
@@ -2474,12 +2473,12 @@ C_\alpha = \{\theta : \pi(\theta \mid \underline{x}) \ge \gamma\}
 <tr class="odd">
 <td>Examples</td>
 <td>A simple Beta HDI</td>
-<td><a href="../main/part3/8-bayes-interval-estimation.html#exm-hdi-beta" class="quarto-xref">Example&nbsp;<span>8.1</span></a></td>
+<td><a href="../main/part3/8-bayes-interval-estimation.html#exm-hdi-beta" class="quarto-xref">Example&nbsp;<span>8.2</span></a></td>
 </tr>
 <tr class="even">
 <td>Examples</td>
 <td>Normal HDI</td>
-<td><a href="../main/part3/8-bayes-interval-estimation.html#exm-hdi-normal" class="quarto-xref">Example&nbsp;<span>8.2</span></a></td>
+<td><a href="../main/part3/8-bayes-interval-estimation.html#exm-hdi-normal" class="quarto-xref">Example&nbsp;<span>8.3</span></a></td>
 </tr>
 </tbody>
 </table>
@@ -2497,7 +2496,8 @@ Assessment Focus
 </summary>
 <ul>
 <li>State <span class="math inline">H_0</span> and the one- or two-sided <span class="math inline">H_1</span> before choosing a rejection tail; distinguish a level, the actual size, Type I error, Type II error and power.</li>
-<li>Select an exact <span class="math inline">z</span> or <span class="math inline">t</span> test, a CLT test, or a likelihood-ratio test from the model and assumptions, then use the matching null distribution.</li>
+<li>Carry out a known-variance Normal <span class="math inline">Z</span>-test or a likelihood-ratio test, using the null distribution justified by the model and assumptions.</li>
+<li>Explain why the Normal known-variance likelihood-ratio statistic has an exact <span class="math inline">\chi^2_1</span> distribution, while general likelihood-ratio tests use an asymptotic calibration under regularity conditions.</li>
 <li>Report the statistic, rejection rule or <span class="math inline">p</span>-value, decision and a cautious contextual conclusion. “Fail to reject” never means “accept” or “prove.”</li>
 <li>Interpret a <span class="math inline">p</span>-value as a null-model tail probability, not as <span class="math inline">\Pr(H_0\mid\underline x)</span>, the probability the result was due to chance, or the size of an effect.</li>
 </ul>
@@ -2622,8 +2622,8 @@ T_{\mathrm{obs}} \notin R_\alpha.
 <tbody>
 <tr class="odd">
 <td>Examples</td>
-<td>A Terrible Hypothesis Test</td>
-<td><a href="../main/part4/9-freq-hypothesis-testing.html#exm-bad-test-statistic" class="quarto-xref">Example&nbsp;<span>9.1</span></a></td>
+<td>Rejection cutoffs for one eggshell and for the sample mean</td>
+<td><a href="../main/part4/9-freq-hypothesis-testing.html#exm-bad-test-statistic" class="quarto-xref">Example&nbsp;<span>9.5</span></a></td>
 </tr>
 </tbody>
 </table>
@@ -2651,7 +2651,7 @@ p = \Pr\!\big( T \text{ is at least as extreme as } T_{\mathrm{obs}} \mid H_0 \b
 </div>
 <div class="revision-entry">
 <div class="revision-header" role="button" tabindex="0" aria-expanded="false" aria-controls="rev-power-function">
-<p><span class="toggle-icon" aria-hidden="true"></span> <span class="revision-topic"> Understand the definition of the <span class="xref-no-num"><a href="../main/part4/9-freq-hypothesis-testing.html#def-power" class="quarto-xref">power function&nbsp;<span>9.5</span></a></span>, and be able to compute the power function for simple examples for common test statistics. </span></p>
+<p><span class="toggle-icon" aria-hidden="true"></span> <span class="revision-topic"> Understand the definition of the <span class="xref-no-num"><a href="../main/part4/9-freq-hypothesis-testing.html#def-power" class="quarto-xref">power function&nbsp;<span>9.7</span></a></span>, and be able to compute the power function for simple examples for common test statistics. </span></p>
 </div>
 <div id="rev-power-function" class="revision-content" hidden="">
 <p>Given hypotheses <span class="math inline">H_0</span> and <span class="math inline">H_1</span>, and:</p>
@@ -2704,8 +2704,13 @@ p = \Pr\!\big( T \text{ is at least as extreme as } T_{\mathrm{obs}} \mid H_0 \b
 <tbody>
 <tr class="odd">
 <td>Examples</td>
-<td>The Power of a Terrible Hypothesis Test</td>
-<td><a href="../main/part4/9-freq-hypothesis-testing.html#exm-bad-test-statistic-power" class="quarto-xref">Example&nbsp;<span>9.2</span></a></td>
+<td>Normal test: power at an alternative mean</td>
+<td><a href="../main/part4/9-freq-hypothesis-testing.html#exm-normal-test-power" class="quarto-xref">Example&nbsp;<span>9.4</span></a></td>
+</tr>
+<tr class="even">
+<td>Examples</td>
+<td>Comparing power using one eggshell or all 25</td>
+<td><a href="../main/part4/9-freq-hypothesis-testing.html#exm-bad-test-statistic" class="quarto-xref">Example&nbsp;<span>9.5</span></a></td>
 </tr>
 </tbody>
 </table>
@@ -2713,12 +2718,12 @@ p = \Pr\!\big( T \text{ is at least as extreme as } T_{\mathrm{obs}} \mid H_0 \b
 </details>
 <div class="revision-entry">
 <div class="revision-header" role="button" tabindex="0" aria-expanded="false" aria-controls="rev-z-test">
-<p><span class="toggle-icon" aria-hidden="true"></span> <span class="revision-topic"> Be able to perform <span class="xref-no-num"><a href="../main/part4/9-freq-hypothesis-testing.html#def-one-sample-z-test" class="quarto-xref">One-Sample Z tests&nbsp;<span>9.6</span></a></span>. </span></p>
+<p><span class="toggle-icon" aria-hidden="true"></span> <span class="revision-topic"> Be able to perform <span class="xref-no-num"><a href="../main/part4/9-freq-hypothesis-testing.html#def-one-sample-z-test" class="quarto-xref">One-Sample Z tests&nbsp;<span>9.5</span></a></span>. </span></p>
 </div>
 <div id="rev-z-test" class="revision-content" hidden="">
 <p><strong>Assumptions and Setup</strong></p>
 <ul>
-<li><p>The <span class="xref-no-num"><a href="../main/part4/9-freq-hypothesis-testing.html#def-one-sample-t-test" class="quarto-xref">One-Sample t test&nbsp;<span>9.7</span></a></span> assumes we have i.i.d. <em>normally distributed data</em> <span class="math display">
+<li><p>The <span class="xref-no-num"><a href="../main/part4/9-freq-hypothesis-testing.html#def-one-sample-z-test" class="quarto-xref">One-Sample Z test&nbsp;<span>9.5</span></a></span> assumes we have i.i.d. <em>normally distributed data</em> <span class="math display">
 X_1,\ldots, X_n \overset{i.i.d.}{\sim} \mathcal{N}(\mu, \sigma^2)
 </span> with variance <span class="math inline">\sigma^2</span> <strong>known</strong>.</p></li>
 <li><p>It tests <span class="math inline">H_0 : \mu = \mu_0</span> against either a <span class="xref-no-num"><a href="../main/part4/9-freq-hypothesis-testing.html#def-one-two-sided-tests" class="quarto-xref">one-sided or two-sided alternative&nbsp;<span>9.4</span></a></span></p></li>
@@ -2774,222 +2779,23 @@ T_{\mathrm{obs}} &lt; z_{\alpha}.
 <tbody>
 <tr class="odd">
 <td>Question Bank</td>
-<td>Tensile Strength, two-sided Z-test and t-test</td>
+<td>Tensile Strength: known-variance Z-test parts only</td>
 <td><span class="xref-no-num"><a href="question-bank.html#q-normal-z-t1" class="quarto-xref">Link&nbsp;<span>41</span></a></span></td>
 </tr>
 <tr class="even">
 <td>Question Bank</td>
-<td>Sodium Content, one-sided Z-test and t-test</td>
+<td>Sodium Content: known-variance Z-test parts only</td>
 <td><span class="xref-no-num"><a href="question-bank.html#q-normal-z-t-onesided-left" class="quarto-xref">Link&nbsp;<span>43</span></a></span></td>
 </tr>
 <tr class="odd">
 <td>Question Bank</td>
-<td>VO<span class="math inline">_2</span> Max, one-sided Z-test and t-test</td>
+<td>VO<span class="math inline">_2</span> Max: known-variance Z-test parts only</td>
 <td><span class="xref-no-num"><a href="question-bank.html#q-normal-z-t-onesided" class="quarto-xref">Link&nbsp;<span>42</span></a></span></td>
 </tr>
 <tr class="even">
 <td>Examples</td>
 <td>Eggshell thickness, Z-test</td>
-<td><a href="../main/part4/9-freq-hypothesis-testing.html#exm-dino-egg-z-test-known-var" class="quarto-xref">Example&nbsp;<span>9.4</span></a></td>
-</tr>
-</tbody>
-</table>
-</div>
-</details>
-<div class="revision-entry">
-<div class="revision-header" role="button" tabindex="0" aria-expanded="false" aria-controls="rev-t-test">
-<p><span class="toggle-icon" aria-hidden="true"></span> <span class="revision-topic"> Be able to perform <span class="xref-no-num"><a href="../main/part4/9-freq-hypothesis-testing.html#def-one-sample-t-test" class="quarto-xref">One-Sample t tests&nbsp;<span>9.7</span></a></span> </span></p>
-</div>
-<div id="rev-t-test" class="revision-content" hidden="">
-<p><strong>Assumptions and Setup</strong></p>
-<ul>
-<li><p>The <span class="xref-no-num"><a href="../main/part4/9-freq-hypothesis-testing.html#def-one-sample-z-test" class="quarto-xref">One-Sample Z test&nbsp;<span>9.6</span></a></span> assumes we have i.i.d. <em>normally distributed data</em> <span class="math display">
-X_1,\ldots, X_n \overset{i.i.d.}{\sim} \mathcal{N}(\mu, \sigma^2)
-</span> with variance <span class="math inline">\sigma^2</span> <strong>unknown</strong>.</p></li>
-<li><p>It tests <span class="math inline">H_0 : \mu = \mu_0</span> against either a <span class="xref-no-num"><a href="../main/part4/9-freq-hypothesis-testing.html#def-one-two-sided-tests" class="quarto-xref">one-sided or two-sided alternative&nbsp;<span>9.4</span></a></span></p></li>
-<li><p>Uses the test statistic <span class="math display">
-T = \frac{\bar{X} - \mu_0}{S/\sqrt{n}},
-</span> where <span class="math inline">S^2</span> is the <span class="xref-no-num"><a href="../main/part2/4-freq-point-estimation.html#def-sample-variance" class="quarto-xref">sample variance&nbsp;<span>4.2</span></a></span>.</p></li>
-<li><p>Under <span class="math inline">H_0</span>, the test statistic <span class="math inline">T\sim t_{n-1}</span> is Student-<span class="math inline">t</span> distributed with <span class="math inline">n-1</span> degrees of freedom.</p>
-<ul>
-<li><strong>Note:</strong> <span class="math inline">n</span> is the number of data points.</li>
-</ul></li>
-</ul>
-<hr>
-<p><strong>Performing the Test</strong></p>
-<p>Given <span class="math inline">H_0 : \mu = \mu_0</span> and a chosen <span class="xref-no-num"><a href="../main/part4/9-freq-hypothesis-testing.html#def-one-two-sided-tests" class="quarto-xref">one-sided or two-sided alternative&nbsp;<span>9.4</span></a></span> <span class="math inline">H_1</span>, the level-<span class="math inline">\alpha</span> test proceeds as follows:</p>
-<ol type="1">
-<li><p><strong>Compute the observed test statistic</strong> <span class="math display">
-  T_{\mathrm{obs}}
-  = \frac{\bar{x} - \mu_0}{s/\sqrt{n}},
-  </span> where <span class="math inline">s = \sqrt{\frac{1}{n-1}\sum_{i=1}^n (x_i - \bar{x})^2}</span> is the square root of the <strong>observed</strong> <span class="xref-no-num"><a href="../main/part2/4-freq-point-estimation.html#def-sample-variance" class="quarto-xref">sample variance&nbsp;<span>4.2</span></a></span>.</p></li>
-<li><p><strong>Apply the rejection rule</strong> according to the form of <span class="math inline">H_1</span>:</p></li>
-</ol>
-<ul>
-<li><p><strong>Two-sided test (<span class="math inline">H_1 : \mu \neq \mu_0</span>):</strong> Reject <span class="math inline">H_0</span> if<br>
-<span class="math display">
-|T_{\mathrm{obs}}| &gt; t_{n-1, \, 1-\alpha/2}.
-</span></p></li>
-<li><p><strong>Upper one-sided test (<span class="math inline">H_1 : \mu &gt; \mu_0</span>):</strong> Reject <span class="math inline">H_0</span> if<br>
-<span class="math display">
-T_{\mathrm{obs}} &gt; t_{n-1, \, 1-\alpha}.
-</span></p></li>
-<li><p><strong>Lower one-sided test (<span class="math inline">H_1 : \mu &lt; \mu_0</span>):</strong> Reject <span class="math inline">H_0</span> if<br>
-<span class="math display">
-T_{\mathrm{obs}} &lt; t_{n-1,\, \alpha}.
-</span></p></li>
-</ul>
-</div>
-</div>
-<details class="practice-details">
-<summary>
-<em>One-sample t-tests — Practice Questions</em>
-</summary>
-<div class="smaller-table">
-<table class="table">
-<colgroup>
-<col style="width: 17%">
-<col style="width: 70%">
-<col style="width: 13%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Location</th>
-<th>Description</th>
-<th>Link</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Question Bank</td>
-<td>Tensile Strength, two-sided Z-test and t-test</td>
-<td><span class="xref-no-num"><a href="question-bank.html#q-normal-z-t1" class="quarto-xref">Link&nbsp;<span>41</span></a></span></td>
-</tr>
-<tr class="even">
-<td>Question Bank</td>
-<td>Sodium Content, one-sided Z-test and t-test</td>
-<td><span class="xref-no-num"><a href="question-bank.html#q-normal-z-t-onesided-left" class="quarto-xref">Link&nbsp;<span>43</span></a></span></td>
-</tr>
-<tr class="odd">
-<td>Question Bank</td>
-<td>VO<span class="math inline">_2</span> Max, one-sided Z-test and t-test</td>
-<td><span class="xref-no-num"><a href="question-bank.html#q-normal-z-t-onesided" class="quarto-xref">Link&nbsp;<span>42</span></a></span></td>
-</tr>
-<tr class="even">
-<td>Examples</td>
-<td>Eggshell thickness, t-test</td>
-<td><a href="../main/part4/9-freq-hypothesis-testing.html#exm-dino-egg-t-test-unknown-var" class="quarto-xref">Example&nbsp;<span>9.5</span></a></td>
-</tr>
-</tbody>
-</table>
-</div>
-</details>
-<div class="revision-entry">
-<div class="revision-header" role="button" tabindex="0" aria-expanded="false" aria-controls="rev-clt-test">
-<p><span class="toggle-icon" aria-hidden="true"></span> <span class="revision-topic"> Be able to perform <span class="xref-no-num"><a href="../main/part4/9-freq-hypothesis-testing.html#def-clt-test" class="quarto-xref">approximate CLT-based tests for the mean&nbsp;<span>9.8</span></a></span>. </span></p>
-</div>
-<div id="rev-clt-test" class="revision-content" hidden="">
-<p><strong>Assumptions and Setup</strong></p>
-<ul>
-<li><p>The <span class="xref-no-num"><a href="../main/part4/9-freq-hypothesis-testing.html#def-clt-test" class="quarto-xref">approximate CLT-based tests for the mean&nbsp;<span>9.8</span></a></span> may be applied when we have i.i.d. data from a distribution satisfying the finite-variance CLT conditions: <span class="math display">
-X_1,\ldots, X_n \overset{\text{i.i.d.}}{\sim} \mathrm{Distribution}(\theta),
-</span> where <span class="math inline">\mathrm{Var}(X_i) = \sigma^2</span> may be either <strong>known</strong> or <strong>unknown</strong>.</p></li>
-<li><p>We write <span class="math inline">\mu = \mathrm{E}[X_i]</span> and <span class="math inline">\sigma^2 = \mathrm{Var}(X_i)</span>.</p>
-<ul>
-<li><strong>Note:</strong> Although the distribution is parameterised by <span class="math inline">\theta</span>, the parameter <span class="math inline">\theta</span> does <strong>not necessarily</strong> coincide with the population mean <span class="math inline">\mu</span>.</li>
-</ul></li>
-<li><p>The test relies on the fact that, by the <span class="xref-no-num"><a href="../main/part4/9-freq-hypothesis-testing.html#def-clt-test" class="quarto-xref">CLT&nbsp;<span>9.8</span></a></span>, for <em>large</em> <span class="math inline">n</span>, we have <span class="math display">
-\bar{X} \overset{\text{approx.}}{\sim} \mathcal{N}\left(\mu,\frac{\sigma^2}{n}\right),
-</span> provided the finite-variance CLT conditions hold. The required sample size depends on features such as skewness and tail weight; there is no universal cutoff.</p></li>
-<li><p>It tests <span class="math inline">H_0 : \mu = \mu_0</span> against either a <span class="xref-no-num"><a href="../main/part4/9-freq-hypothesis-testing.html#def-one-two-sided-tests" class="quarto-xref">one-sided or two-sided alternative&nbsp;<span>9.4</span></a></span></p></li>
-<li><p>The test statistic is either:</p>
-<ul>
-<li><strong>Known variance</strong> <span class="math display">
-T = \frac{\bar{X} - \mu_0}{\sigma/\sqrt{n}},
-</span></li>
-<li><strong>Unknown variance</strong> <span class="math display">
-T = \frac{\bar{X} - \mu_0}{S/\sqrt{n}},
-</span> where <span class="math inline">S^2</span> is the <span class="xref-no-num"><a href="../main/part2/4-freq-point-estimation.html#def-sample-variance" class="quarto-xref">sample variance&nbsp;<span>4.2</span></a></span>.</li>
-</ul></li>
-<li><p>In both the known- and unknown-variance cases, for large <span class="math inline">n</span> and under <span class="math inline">H_0</span>, the test statistic <span class="math display">
-T \;\overset{\text{approx.}}{\sim}\; \mathcal{N}(0,1)
-</span> is <strong>approximately standard normal</strong>.</p></li>
-<li><p><strong>Note:</strong></p>
-<ul>
-<li>In the <em>unknown variance</em> case, the test statistic may also be approximated by a Student-<span class="math inline">t</span> distribution with <span class="math inline">n-1</span> degrees of freedom. This is still an approximation unless the underlying data are exactly normal.<br>
-</li>
-<li>For the exam, it is sufficient to <strong>always use the <span class="math inline">\mathcal{N}(0,1)</span> approximation</strong> for these CLT-based tests.</li>
-</ul></li>
-</ul>
-<hr>
-<p><strong>Performing the Test</strong></p>
-<p>Given <span class="math inline">H_0 : \mu = \mu_0</span> and a chosen <span class="xref-no-num"><a href="../main/part4/9-freq-hypothesis-testing.html#def-one-two-sided-tests" class="quarto-xref">one-sided or two-sided alternative&nbsp;<span>9.4</span></a></span> <span class="math inline">H_1</span>, the level-<span class="math inline">\alpha</span> test proceeds as follows:</p>
-<ol type="1">
-<li><p><strong>Compute the observed test statistic:</strong> Depending on whether the variance is <em>known</em> or <em>unknown</em>: <span class="math display">
-  T_{\mathrm{obs}}
-  = \frac{\bar{x} - \mu_0}{\sigma/\sqrt{n}}, \qquad T_{\mathrm{obs}} = \frac{\bar{x} - \mu_0}{s/\sqrt{n}},
-  </span> where <span class="math inline">s = \sqrt{\frac{1}{n-1}\sum_{i=1}^n (x_i - \bar{x})^2}</span> is the square root of the <strong>observed</strong> <span class="xref-no-num"><a href="../main/part2/4-freq-point-estimation.html#def-sample-variance" class="quarto-xref">sample variance&nbsp;<span>4.2</span></a></span>.</p></li>
-<li><p><strong>Apply the rejection rule</strong> according to the form of <span class="math inline">H_1</span>:</p></li>
-</ol>
-<ul>
-<li><p><strong>Two-sided test (<span class="math inline">H_1 : \mu \neq \mu_0</span>):</strong> Reject <span class="math inline">H_0</span> if<br>
-<span class="math display">
-|T_{\mathrm{obs}}| &gt; z_{1-\alpha/2}.
-</span></p></li>
-<li><p><strong>Upper one-sided test (<span class="math inline">H_1 : \mu &gt; \mu_0</span>):</strong> Reject <span class="math inline">H_0</span> if<br>
-<span class="math display">
-T_{\mathrm{obs}} &gt; z_{1-\alpha}.
-</span></p></li>
-<li><p><strong>Lower one-sided test (<span class="math inline">H_1 : \mu &lt; \mu_0</span>):</strong> Reject <span class="math inline">H_0</span> if<br>
-<span class="math display">
-T_{\mathrm{obs}} &lt; z_{\alpha}.
-</span></p></li>
-</ul>
-</div>
-</div>
-<details class="practice-details">
-<summary>
-<em>CLT tests for the mean — Practice Questions</em>
-</summary>
-<div class="smaller-table">
-<table class="table">
-<colgroup>
-<col style="width: 17%">
-<col style="width: 70%">
-<col style="width: 13%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Location</th>
-<th>Description</th>
-<th>Link</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Question Bank</td>
-<td>Binomial, CLT approximate test</td>
-<td><span class="xref-no-num"><a href="question-bank.html#q-clt-hypothesis-bin1" class="quarto-xref">Link&nbsp;<span>37</span></a></span></td>
-</tr>
-<tr class="even">
-<td>Question Bank</td>
-<td>Poisson, CLT approximate test I</td>
-<td><span class="xref-no-num"><a href="question-bank.html#q-clt-hypothesis-pois1" class="quarto-xref">Link&nbsp;<span>38</span></a></span></td>
-</tr>
-<tr class="odd">
-<td>Question Bank</td>
-<td>Poisson, CLT approximate test II</td>
-<td><span class="xref-no-num"><a href="question-bank.html#q-clt-hypothesis-pois2" class="quarto-xref">Link&nbsp;<span>39</span></a></span></td>
-</tr>
-<tr class="even">
-<td>Question Bank</td>
-<td>Exponential, CLT approximate test</td>
-<td><span class="xref-no-num"><a href="question-bank.html#q-clt-hypothesis-exp1" class="quarto-xref">Link&nbsp;<span>40</span></a></span></td>
-</tr>
-<tr class="odd">
-<td>Examples</td>
-<td>Binomial test of proportions, CLT approximate test</td>
-<td><a href="../main/part4/9-freq-hypothesis-testing.html#exm-test-of-proportions" class="quarto-xref">Example&nbsp;<span>9.6</span></a></td>
+<td><a href="../main/part4/9-freq-hypothesis-testing.html#exm-dino-egg-z-test-known-var" class="quarto-xref">Example&nbsp;<span>9.1</span></a></td>
 </tr>
 </tbody>
 </table>
@@ -2997,43 +2803,33 @@ T_{\mathrm{obs}} &lt; z_{\alpha}.
 </details>
 <div class="revision-entry">
 <div class="revision-header" role="button" tabindex="0" aria-expanded="false" aria-controls="rev-lrt">
-<p><span class="toggle-icon" aria-hidden="true"></span> <span class="revision-topic"> Be able to perform <span class="xref-no-num"><a href="../main/part4/9-freq-hypothesis-testing.html#def-lrt-simple" class="quarto-xref">Likelihood Ratio Tests&nbsp;<span>9.9</span></a></span> (with a <strong>simple null hypothesis</strong>). </span></p>
+<p><span class="toggle-icon" aria-hidden="true"></span> <span class="revision-topic"> Carry out a <span class="xref-no-num"><a href="../main/part4/9-freq-hypothesis-testing.html#def-lrt-simple" class="quarto-xref">likelihood-ratio test&nbsp;<span>9.6</span></a></span> with a <strong>simple null hypothesis</strong>. </span></p>
 </div>
 <div id="rev-lrt" class="revision-content" hidden="">
-<p><strong>Assumptions and Setup</strong></p>
+<p><strong>Assumptions and setup</strong></p>
+<p>For a model with one unknown parameter, consider <span class="math inline">H_0:\theta=\theta_0</span> against <span class="math inline">H_1:\theta\ne\theta_0</span>. The likelihood ratio compares the <span class="xref-no-num"><a href="../main/part2/5-likelihood.html#def-likelihood" class="quarto-xref">likelihood&nbsp;<span>5.1</span></a></span> at the null value with its maximum over the full parameter space. For observed data <span class="math inline">\underline{x}</span>, <span class="math display">
+\Lambda(\underline{x})=
+\frac{L(\theta_0;\underline{x})}
+     {L(\hat{\theta}_{\textrm{MLE}};\underline{x})},
+</span> where <span class="math inline">\hat{\theta}_{\textrm{MLE}}</span> is the maximum likelihood estimate.</p>
+<p>For the random sample <span class="math inline">\underline{X}</span>, the <span class="xref-no-num"><a href="../main/part4/9-freq-hypothesis-testing.html#prp-lrt-test-statistic" class="quarto-xref">test statistic&nbsp;<span>9.1</span></a></span> is <span class="math display">
+D=-2\log\Lambda(\underline{X})
+=2\{\ell(\hat{\theta}_{\textrm{MLE}};\underline{X})-
+       \ell(\theta_0;\underline{X})\},
+</span> where <span class="math inline">\ell=\log L</span> is the <span class="xref-no-num"><a href="../main/part2/5-likelihood.html#def-log-likelihood" class="quarto-xref">log-likelihood&nbsp;<span>5.4</span></a></span>. A small likelihood ratio gives a large <span class="math inline">D</span> and hence evidence against <span class="math inline">H_0</span>.</p>
 <ul>
-<li><p>The <span class="xref-no-num"><a href="../main/part4/9-freq-hypothesis-testing.html#def-lrt-simple" class="quarto-xref">Likelihood Ratio Test&nbsp;<span>9.9</span></a></span> may be applied when we have i.i.d. data from <strong>any</strong> distribution: <span class="math display">
-X_1,\ldots, X_n \overset{\text{i.i.d.}}{\sim} \mathrm{Distribution}(\theta).
-</span></p></li>
-<li><p>It tests <span class="math inline">H_0 : \theta = \theta_0</span> against the two-sided alternative <span class="math inline">H_1: \theta \neq \theta_0</span>.</p></li>
-<li><p>The test statistic is <span class="math display">
-T = -2 \log \lambda(\underline{X}),
-</span> where <span class="math display">
-\lambda(\underline{X}) = \frac{L(\theta_0; \underline{X})}{L(\hat{\theta}_{\mathrm{MLE}}; \underline{X})}
-</span> and <span class="math inline">L(\theta; \underline{X})</span> is the <span class="xref-no-num"><a href="../main/part2/5-likelihood.html#def-likelihood" class="quarto-xref">likelihood function&nbsp;<span>5.1</span></a></span>.</p></li>
-<li><p>A <span class="xref-no-num"><a href="../main/part4/9-freq-hypothesis-testing.html#prp-lrt-test-statistic" class="quarto-xref">convenient form&nbsp;<span>9.1</span></a></span> of the test statistic is: <span class="math display">
-T = 2\left( \ell(\hat{\theta}_{\mathrm{MLE}} \,; \underline{X}) - \ell(\theta_0\, ; \underline{X})\right),
-</span> where <span class="math inline">\ell(\theta; \underline{X})</span> is the <span class="xref-no-num"><a href="../main/part2/5-likelihood.html#def-log-likelihood" class="quarto-xref">log likelihood function&nbsp;<span>5.4</span></a></span>.</p></li>
-<li><p>By <span class="xref-no-num"><a href="../main/part4/9-freq-hypothesis-testing.html#thm-wilks" class="quarto-xref">Wilks’ theorem&nbsp;<span>9.1</span></a></span>, for <em>large</em> <span class="math inline">n</span>, the test statistic is <span class="math display">
-T \; \overset{\text{approx.}}{\sim} \; \chi^2_1,
-</span> approximately <span class="math inline">\chi^2_1</span> distributed.</p></li>
+<li>In a regular one-parameter model, <span class="xref-no-num"><a href="../main/part4/9-freq-hypothesis-testing.html#thm-wilks" class="quarto-xref">Wilks’ theorem&nbsp;<span>9.1</span></a></span> gives <span class="math inline">D\overset{\mathrm{approx.}}{\sim}\chi^2_1</span> under <span class="math inline">H_0</span> for large <span class="math inline">n</span>.</li>
+<li>For independent Normal observations with known variance, <span class="math inline">D=n(\bar X-\mu_0)^2/\sigma^2=Z^2</span>. Under <span class="math inline">H_0</span>, <span class="math inline">Z\sim N(0,1)</span> exactly, so <span class="math inline">D\sim\chi^2_1</span> <strong>exactly</strong> for every sample size.</li>
 </ul>
 <hr>
-<p><strong>Performing the Test</strong></p>
-<p>Given <span class="math inline">H_0 : \theta = \theta_0</span> and the two-sided alternative <span class="math inline">H_1: \theta \neq \theta_0</span>, the level-<span class="math inline">\alpha</span> test proceeds as follows:</p>
+<p><strong>Performing the test</strong></p>
 <ol type="1">
-<li><strong>Compute the observed test statistic:</strong> <span class="math display">
-  T_{\mathrm{obs}} = 2\left( \ell(\hat{\theta}_{\mathrm{MLE}} \,; \underline{x}) - \ell(\theta_0\, ; \underline{x})\right),
-  </span> This can be <em>broken down into</em> substeps:
-<ol type="1">
-<li>Compute the log-likelihood function <span class="math inline">\ell(\theta; \underline{x})</span></li>
-<li>Compute the MLE <span class="math inline">\hat{\theta}_{\mathrm{MLE}}</span> using the observed data <span class="math inline">\underline{x}</span>.</li>
-<li>Plug both the null <span class="math inline">\theta = \theta_0</span> and MLE <span class="math inline">\theta = \theta_{\mathrm{MLE}}</span> into <span class="math inline">\ell(\theta; \underline{x})</span> and compute the test statistic.</li>
-</ol></li>
-<li><strong>Apply the rejection rule:</strong> We Reject <span class="math inline">H_0</span> if<br>
-<span class="math display">
-  T_{\mathrm{obs}} &gt; \chi^2_{1,\,1-\alpha}
-  </span> where <span class="math inline">\chi^2_{1,\,1-\alpha}</span> is the <span class="math inline">(1-\alpha)</span> quantile of the <span class="math inline">\chi^2_1</span> distribution.</li>
+<li>Write down the log-likelihood <span class="math inline">\ell(\theta;\underline{x})</span> and find its maximiser <span class="math inline">\hat{\theta}_{\textrm{MLE}}</span>.</li>
+<li>Evaluate the log-likelihood at the MLE and at the null value to obtain <span class="math display">
+D_{\mathrm{obs}}=2\{\ell(\hat{\theta}_{\textrm{MLE}};\underline{x})-
+                     \ell(\theta_0;\underline{x})\}.
+</span></li>
+<li>Reject <span class="math inline">H_0</span> if <span class="math inline">D_{\mathrm{obs}}&gt;\chi^2_{1,1-\alpha}</span>, the <span class="math inline">(1-\alpha)</span> quantile of the <span class="math inline">\chi^2_1</span> distribution. Give the conclusion in context.</li>
 </ol>
 </div>
 </div>
@@ -3069,7 +2865,7 @@ T \; \overset{\text{approx.}}{\sim} \; \chi^2_1,
 <tr class="odd">
 <td>Examples</td>
 <td>Normal model, known variance, LRT</td>
-<td><a href="../main/part4/9-freq-hypothesis-testing.html#exm-lrt-normal-mean" class="quarto-xref">Example&nbsp;<span>9.7</span></a></td>
+<td><a href="../main/part4/9-freq-hypothesis-testing.html#exm-lrt-normal-mean" class="quarto-xref">Example&nbsp;<span>9.3</span></a></td>
 </tr>
 </tbody>
 </table>
@@ -3157,7 +2953,12 @@ T \; \overset{\text{approx.}}{\sim} \; \chi^2_1,
 <section id="chapter-9---frequentist-hypothesis-testing-1" class="level3">
 <h3 class="anchored" data-anchor-id="chapter-9---frequentist-hypothesis-testing-1">Chapter 9 - Frequentist Hypothesis Testing</h3>
 <ul>
-<li>For the <span class="xref-no-num"><a href="../main/part4/9-freq-hypothesis-testing.html#sec-lrt" class="quarto-xref">likelihood ratio test&nbsp;<span>Likelihood Ratio Test (Simple Null)</span></a></span>, you do <strong>not</strong> need to remember the name <span class="xref-no-num"><a href="../main/part4/9-freq-hypothesis-testing.html#thm-wilks" class="quarto-xref">Wilks’ Theorem&nbsp;<span>9.1</span></a></span>. It is sufficient to only remember that <strong>the likelihood ratio test statistic is asymptotically distributed as <span class="math inline">\chi^2_1</span>.</strong></li>
+<li>The <span class="xref-no-num"><a href="../main/part4/9-freq-hypothesis-testing.html#sec-one-sample-normal-unknown-var" class="quarto-xref">one-sample t-test&nbsp;<span>Normal Mean: Unknown Variance (not examinable)</span></a></span> is <strong>not examinable</strong>.</li>
+<li><span class="xref-no-num"><a href="../main/part4/9-freq-hypothesis-testing.html#sec-clt-approx-test" class="quarto-xref">CLT-based tests for the mean&nbsp;<span>CLT Tests for the Mean (not examinable)</span></a></span>, including approximate tests of a population proportion, are <strong>not examinable</strong>.</li>
+<li><span class="xref-no-num"><a href="../main/part4/9-freq-hypothesis-testing.html#sec-mle-approx-test" class="quarto-xref">Asymptotic MLE (Wald) tests&nbsp;<span>Asymptotic MLE Tests (not examinable)</span></a></span> are <strong>not examinable</strong>.</li>
+<li><span class="xref-no-num"><a href="../main/part4/9-freq-hypothesis-testing.html#sec-two-sample-tests" class="quarto-xref">Two-sample tests&nbsp;<span>Two-Sample Tests (not examinable)</span></a></span> and <span class="xref-no-num"><a href="../main/part4/9-freq-hypothesis-testing.html#sec-chi-squared-contingency-tests" class="quarto-xref">chi-squared contingency table tests&nbsp;<span>Chi-Squared Contingency Table Tests (not examinable)</span></a></span> are <strong>not examinable</strong>.</li>
+<li>These exclusions concern hypothesis tests. The confidence-interval methods in Chapter 7 remain examinable as listed above.</li>
+<li>For the <span class="xref-no-num"><a href="../main/part4/9-freq-hypothesis-testing.html#sec-lrt" class="quarto-xref">likelihood-ratio test&nbsp;<span>Likelihood-Ratio Tests</span></a></span>, the name <span class="xref-no-num"><a href="../main/part4/9-freq-hypothesis-testing.html#thm-wilks" class="quarto-xref">Wilks’ theorem&nbsp;<span>9.1</span></a></span> is <strong>not examinable</strong>. Know the asymptotic <span class="math inline">\chi^2_1</span> calibration for regular one-parameter models and the exact calibration for a Normal mean with known variance.</li>
 </ul>
 </section>
 <section id="chapter-10---bayesian-hypothesis-testing" class="level3">

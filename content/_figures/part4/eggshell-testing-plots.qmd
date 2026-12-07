@@ -1,0 +1,122 @@
+```{python}
+#| echo: false
+
+import math
+import numpy as np
+import matplotlib.pyplot as plt
+
+
+def draw_eggshell_testing_plot(stage, mode="light"):
+    """Show the same null sampling distribution at each step of the example."""
+    mu0, standard_error, observed_mean = 2.00, 0.04, 2.10
+    critical_mean = mu0 + 1.6448536269514722 * standard_error
+    x = np.linspace(1.83, 2.17, 2400)
+    density = np.exp(-0.5 * ((x - mu0) / standard_error) ** 2)
+    density /= standard_error * math.sqrt(2 * math.pi)
+
+    if mode == "dark":
+        background, foreground = "#151515", "#EAEAEA"
+        blue, orange, reference = "#8DBCF0", "#FFB17B", "#999999"
+    else:
+        background, foreground = "#F8F8F8", "#333333"
+        blue, orange, reference = "#2765A0", "#B95316", "#999999"
+
+    with plt.rc_context({"font.family": "DejaVu Sans", "font.size": 11}):
+        fig, ax = plt.subplots(figsize=(7.2, 2.8))
+        fig.patch.set_facecolor(background)
+        ax.set_facecolor(background)
+        ax.plot(x, density, color=foreground, linewidth=1.8)
+        ax.axvline(mu0, color=reference, linewidth=1, linestyle=":")
+        ax.set_xlim(1.83, 2.17)
+        ax.set_ylim(0, 11.2)
+        ax.set_xticks([1.90, 2.00, 2.10])
+        ax.set_xticklabels(["1.90", "2.00", "2.10"])
+        ax.set_yticks([])
+        ax.tick_params(axis="x", colors=foreground)
+        ax.spines["bottom"].set_color(foreground)
+        for side in ["left", "right", "top"]:
+            ax.spines[side].set_visible(False)
+        ax.set_xlabel("Sample mean eggshell thickness (mm)", color=foreground)
+
+        if stage == "rule":
+            ax.fill_between(x, 0, density, where=x >= critical_mean,
+                            color=blue, alpha=0.5)
+            ax.axvline(critical_mean, color=blue, linestyle="--", ymax=0.36)
+            ax.annotate("Reject above 2.0658 mm\nUpper-tail area = 0.05",
+                        xy=(2.083, 1.2), xytext=(2.038, 7),
+                        color=blue, fontsize=10,
+                        arrowprops={"arrowstyle": "->", "color": blue})
+        elif stage == "upper-p":
+            ax.fill_between(x, 0, density, where=x >= observed_mean,
+                            color=orange, alpha=0.6)
+            ax.axvline(observed_mean, color=orange, linestyle="--", ymax=0.35)
+            ax.annotate("Observed mean = 2.10 mm\nUpper-tail area = p ≈ 0.0062",
+                        xy=(2.108, 0.28), xytext=(2.038, 7),
+                        color=orange, fontsize=10,
+                        arrowprops={"arrowstyle": "->", "color": orange})
+        elif stage == "two-sided-p":
+            reflected_mean = 2 * mu0 - observed_mean
+            ax.fill_between(x, 0, density,
+                            where=(x >= observed_mean) | (x <= reflected_mean),
+                            color=orange, alpha=0.6)
+            for boundary in [reflected_mean, observed_mean]:
+                ax.axvline(boundary, color=orange, linestyle="--", ymax=0.35)
+            ax.annotate("Two tails: p ≈ 0.0124",
+                        xy=(2.108, 0.28), xytext=(2.038, 7),
+                        color=orange, fontsize=10,
+                        arrowprops={"arrowstyle": "->", "color": orange})
+            ax.annotate("Equally far below 2.00",
+                        xy=(1.892, 0.28), xytext=(1.833, 5.5),
+                        color=orange, fontsize=10,
+                        arrowprops={"arrowstyle": "->", "color": orange})
+        else:
+            raise ValueError("Unknown plot stage: " + stage)
+
+        fig.tight_layout(pad=0.6)
+        plt.show()
+        plt.close(fig)
+
+
+def draw_eggshell_power_plot(mode="light"):
+    """Compare the same rejection region under two possible true means."""
+    standard_error = 0.2 / math.sqrt(25)
+    cutoff = 2.00 + 1.6448536269514722 * standard_error
+    x = np.sort(np.append(np.linspace(1.84, 2.26, 1200), cutoff))
+    if mode == "dark":
+        background, foreground, blue = "#151515", "#EAEAEA", "#8DBCF0"
+    else:
+        background, foreground, blue = "#F8F8F8", "#333333", "#2765A0"
+
+    panels = [
+        (2.00, "False positive\n(5%)", (2.079, 0.7)),
+        (2.10, "Power", (2.134, 3.6)),
+    ]
+    with plt.rc_context({"font.family": "DejaVu Sans", "font.size": 11}):
+        fig, axes = plt.subplots(2, 1, figsize=(7.2, 4.0), sharex=True, sharey=True)
+        fig.patch.set_facecolor(background)
+        for ax, (mu, label, arrow_tip) in zip(axes, panels):
+            density = np.exp(-0.5 * ((x - mu) / standard_error) ** 2)
+            density /= standard_error * math.sqrt(2 * math.pi)
+            ax.set_facecolor(background)
+            ax.fill_between(x, 0, density, where=x >= cutoff, color=blue, alpha=0.5)
+            ax.plot(x, density, color=foreground, linewidth=1.8)
+            ax.axvline(cutoff, color=foreground, linewidth=1.1, linestyle="--")
+            ax.annotate(label, xy=arrow_tip, xytext=(2.176, 6.8), va="center",
+                        color=blue, arrowprops={"arrowstyle": "->", "color": blue})
+            ax.set_title(f"True mean = {mu:.2f} mm", loc="left", color=foreground,
+                         fontsize=11, pad=2)
+            ax.set_ylim(0, 11.2)
+            ax.set_yticks([])
+            ax.spines["bottom"].set_color(foreground)
+            for side in ["left", "right", "top"]:
+                ax.spines[side].set_visible(False)
+            ax.tick_params(axis="x", colors=foreground)
+
+        axes[-1].set_xlim(x[0], x[-1])
+        axes[-1].set_xticks([1.90, 2.00, cutoff, 2.10, 2.20],
+                            ["1.90", "2.00", "2.0658\ncutoff", "2.10", "2.20"])
+        axes[-1].set_xlabel("Sample mean eggshell thickness (mm)", color=foreground)
+        fig.tight_layout(pad=0.6, h_pad=0.9)
+        plt.show()
+        plt.close(fig)
+```

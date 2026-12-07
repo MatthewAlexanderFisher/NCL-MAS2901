@@ -1,18 +1,13 @@
 ```{ojs}
-// Null model and sampling distribution of the sample mean
-n = 30
-mu0 = 200
-sigma = 10
 alpha = 0.05
-standardError = sigma / Math.sqrt(n)
 criticalValue = 1.959963984540054
 
 viewof xbar_obs = Inputs.range(
   [mu0 - 4 * standardError, mu0 + 4 * standardError],
   {
-    step: 0.05,
-    value: mu0,
-    label: md`Observed sample mean ${tex`\bar{x}_{\mathrm{obs}}`}`
+    step: 0.001,
+    value: 2.10,
+    label: md`Observed mean eggshell thickness ${tex`\bar{x}`} (mm)`
   }
 )
 
@@ -47,7 +42,7 @@ rejectNull = Math.abs(observedZ) > criticalValue
       fontFamily: bodyFont,
       fontSize: 14
     },
-    x: {label: "Sample mean", domain: d3.extent(xgrid)},
+    x: {label: "Sample mean eggshell thickness (mm)", domain: d3.extent(xgrid), tickFormat: ".2f"},
     y: {label: "Density"},
     marks: [
       Plot.areaY(
@@ -65,10 +60,10 @@ rejectNull = Math.abs(observedZ) > criticalValue
   });
 
   const status = html`<p role="status" aria-live="polite" style="margin:.5rem 0 0;">
+    At ${xbar_obs.toFixed(3)} mm, ${tex`z_{\mathrm{obs}}=${observedZ.toFixed(3)}`}
+    and the two-sided ${tex`p`}-value is ${pValue.toFixed(4)}.
     <strong>${rejectNull ? "Reject H₀" : "Fail to reject H₀"}.</strong>
-    ${tex`z_{\mathrm{obs}}=${observedZ.toFixed(3)}`}; two-sided
-    ${tex`p=${pValue.toFixed(4)}`}.
-    The shaded tails form the 5% rejection region.
+    The shaded tails together contain 5% of sample means under H₀.
   </p>`;
 
   return html`<div style="max-width:700px;margin:0 auto;">${plot}${status}</div>`;

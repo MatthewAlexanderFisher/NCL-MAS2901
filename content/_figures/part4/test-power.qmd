@@ -10,13 +10,15 @@ viewof alphaValue = Inputs.range([0.01, 0.8], {
 ```{ojs}
 // === Power curves for one- vs two-sided tests ===
 
-// Domain for μ and grid
-muDomain = [-4, 4]
+// True population means (mm) for the eggshell experiment
+powerNullMean = 2.00
+powerStandardError = 0.2 / Math.sqrt(25)
+powerAlternativeMean = 2.10
+muDomain = [1.84, 2.16]
 muXs = d3.scaleLinear().domain(muDomain).ticks(401)
 
 // Standard normal PDF/CDF helpers
 SQRT2 = Math.sqrt(2)
-SQRT2PI = Math.sqrt(2 * Math.PI)
 
 // erf approximation (Abramowitz & Stegun 7.1.26)
 erf = (x) => {
@@ -69,32 +71,22 @@ z_oneSided = normalInvCDF(1 - alphaValue)
 
 // Power functions using dynamic critical values
 powerTwoSided = (mu) => {
-  // Power(μ) = P(|T| > z | μ) = Φ(μ - z) + Φ(-μ - z)
-  return normalCDF(mu - z_twoSided) + normalCDF(-mu - z_twoSided);
+  const shift = (mu - powerNullMean) / powerStandardError;
+  return normalCDF(shift - z_twoSided) + normalCDF(-shift - z_twoSided);
 }
 
 powerOneSided = (mu) => {
-  // Power(μ) = P(T > z | μ) = 1 - Φ(z - μ)
-  return 1 - normalCDF(z_oneSided - mu);
+  const shift = (mu - powerNullMean) / powerStandardError;
+  return normalCDF(shift - z_oneSided);
 }
 
 // Build curves
 twoSided = muXs.map(mu => ({ mu, y: powerTwoSided(mu), which: "Two-sided" }))
-oneSided = muXs.map(mu => ({ mu, y: powerOneSided(mu), which: "One-sided" }))
+oneSided = muXs.map(mu => ({ mu, y: powerOneSided(mu), which: "Upper one-sided" }))
 
-// Mark the μ=0 point (both equal α)
-at0 = [
-  { mu: 0, y: powerTwoSided(0), which: "Two-sided" },
-  { mu: 0, y: powerOneSided(0), which: "One-sided" }
-]
-
-
-// On-curve label anchors (choose different μ to avoid overlap)
-muLabelTwo = 2.4
-muLabelOne = 1.2
-labelDots = [
-  { mu: muLabelTwo, y: powerTwoSided(muLabelTwo), label: "Two-sided", color: "var(--plot-series-1)" },
-  { mu: muLabelOne, y: powerOneSided(muLabelOne), label: "One-sided", color: "var(--plot-series-4)" }
+powerAtAlternative = [
+  { mu: powerAlternativeMean, y: powerTwoSided(powerAlternativeMean), color: "var(--plot-series-1)" },
+  { mu: powerAlternativeMean, y: powerOneSided(powerAlternativeMean), color: "var(--plot-series-4)" }
 ]
 
 
@@ -102,7 +94,7 @@ labelDots = [
 
 ```{ojs}
 //| label: fig-power-one-vs-two
-//| fig-cap: Power curves for one-sided and two-sided z-tests, testing $H_0\colon \mu = 0$ using $T\sim\mathcal{N}(\mu, 1)$. The one-sided test is more powerful in the correct direction; the two-sided test splits α across both tails.
+//| fig-cap: Rejection probabilities for Malcolm's upper one-sided and two-sided eggshell tests. Both tests have rejection probability $\alpha$ at $\mu=2.00$ mm. The coloured points show power at $\mu=2.10$ mm.
 //| fig-align: center
 //| echo: false
 
@@ -112,8 +104,8 @@ labelDots = [
     marginLeft: 52,
     marginBottom: 46,
     marginTop: 40,
-    x: { label: "Effect size μ", domain: muDomain },
-    y: { label: "Power", domain: [0, 1] },
+    x: { label: "True mean eggshell thickness μ (mm)", domain: muDomain, ticks: 6, tickFormat: ".2f" },
+    y: { label: "Probability of rejecting H₀", domain: [0, 1] },
     style: {
       background: "var(--plot-bg)",
       color: "var(--plot-fg)",
@@ -130,7 +122,7 @@ labelDots = [
         strokeOpacity: 0.3, 
         strokeDasharray: "6,3" 
       }),
-      Plot.ruleX([0], { 
+      Plot.ruleX([powerNullMean], {
         stroke: "var(--plot-fg)",
         strokeWidth: 1.5, 
         strokeOpacity: 0.35, 
@@ -148,6 +140,7 @@ labelDots = [
         x: "mu", 
         y: "y", 
         stroke: "var(--plot-series-1)",
+        strokeDasharray: "6,3",
         strokeWidth: 2 
       }),
 
@@ -165,8 +158,8 @@ labelDots = [
         strokeWidth: 2 
       }),
 
-      // points at μ=0 (both equal α)
-      Plot.dot(at0, { 
+      // Both tests have size α at the null mean.
+      Plot.dot([{mu: powerNullMean, y: alphaValue}], {
         x: "mu", 
         y: "y", 
         r: 4, 
@@ -175,37 +168,20 @@ labelDots = [
         strokeWidth: 2
       }),
       
-      // On-curve labels (placed at different μ values)
-      Plot.dot(labelDots, { x: "mu", y: "y", r: 2, fill: d => d.color }),
-      Plot.text(labelDots, { 
-        x: "mu", y: "y", text: "label", 
-        dx: -30, dy: -20, 
-        fill: d => d.color, 
-        fontWeight: "bold"
-      }),
-
-      
-      // Alpha level annotation
-      Plot.text([{x: -3.5, y: alphaValue}], {
-        x: "x",
-        y: "y",
-        text: d => `α = ${alphaValue.toFixed(2)}`,
-        dx: 0,
-        dy: -8,
-        fontSize: 11,
-        fill: "var(--plot-fg)",
-        fillOpacity: 0.7
+      Plot.dot(powerAtAlternative, {
+        x: "mu", y: "y", r: 4, fill: d => d.color,
+        stroke: "var(--plot-bg)", strokeWidth: 1
       })
     ]
   });
   
   // Display info about current settings
   const info = html`
-    <div style="margin-top: 10px; padding: 10px; background: var(--header-bg); border-radius: 4px; font-size: 13px;">
-      <strong>Settings:</strong> α = ${alphaValue.toFixed(3)} | 
-      Critical values: z<sub>${(1 - alphaValue/2).toFixed(3)}</sub> = ${z_twoSided.toFixed(3)} (two-sided), 
-      z<sub>${(1 - alphaValue).toFixed(3)}</sub> = ${z_oneSided.toFixed(3)} (one-sided) |
-      Power at μ=0: ${(alphaValue).toFixed(3)}
+    <div role="status" aria-live="polite" style="margin-top: 10px; padding: 10px; background: var(--header-bg); border-radius: 4px; font-size: 13px;">
+      At μ = 2.00 mm, both tests reject with probability α = ${alphaValue.toFixed(3)}.
+      <br>At μ = 2.10 mm, power is <strong>${powerOneSided(powerAlternativeMean).toFixed(3)}</strong> for the
+      upper one-sided test (solid curve) and <strong>${powerTwoSided(powerAlternativeMean).toFixed(3)}</strong>
+      for the two-sided test (dashed curve).
     </div>
   `;
   

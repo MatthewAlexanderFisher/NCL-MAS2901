@@ -1,0 +1,53 @@
+```{ojs}
+viewof lrtObservedMean = Inputs.range([1.88, 2.12], {
+  label: "Observed mean eggshell thickness (mm)",
+  step: 0.01, value: 2.10
+})
+```
+
+```{ojs}
+{
+  const mean = lrtObservedMean;
+  const relativeLikelihood = mu => Math.exp(-0.5 * ((mu - mean) / standardError) ** 2);
+  const ratio = relativeLikelihood(mu0);
+  const statistic = -2 * Math.log(ratio);
+  const atPeak = mean === mu0;
+  const domain = [1.76, 2.24];
+  const curve = Array.from({length: 481}, (_, i) => {
+    const mu = domain[0] + (domain[1] - domain[0]) * i / 480;
+    return {mu, height: relativeLikelihood(mu)};
+  });
+  const nullPoint = {mu: mu0, height: ratio};
+  const peak = {mu: mean, height: 1};
+  const position = {x: "mu", y: "height"};
+  const nullColour = "var(--plot-reference)";
+
+  const plot = Plot.plot({
+    width: Math.min(width, 660), height: 265,
+    marginTop: 28, marginBottom: 48, marginLeft: 55, marginRight: 14,
+    style: {background: "var(--plot-bg)", color: "var(--plot-fg)", fontFamily: bodyFont, fontSize: 13},
+    x: {domain, ticks: [1.80, 1.90, 2.00, 2.10, 2.20], tickFormat: ".2f",
+        label: "Candidate mean eggshell thickness μ (mm)", labelAnchor: "center"},
+    y: {domain: [0, 1], ticks: [0, 0.25, 0.5, 0.75, 1], tickFormat: ".2~f",
+        label: "Relative likelihood", labelAnchor: "center"},
+    marks: [
+      Plot.ruleY([0, 1], {stroke: "var(--plot-grid)"}),
+      Plot.ruleX([peak], {x: "mu", y1: 0, y2: "height", stroke: "currentColor", strokeDasharray: "3,4"}),
+      Plot.line(curve, {...position, stroke: "var(--plot-series-4)", strokeWidth: 2.5}),
+      Plot.ruleX([nullPoint], {x: "mu", y1: 0, y2: "height", stroke: nullColour, strokeWidth: 3}),
+      Plot.dot([peak], {...position, r: 6, fill: "var(--plot-bg)", stroke: "currentColor"}),
+      Plot.dot([nullPoint], {...position, r: 4, symbol: "diamond", fill: nullColour}),
+      Plot.text([peak], {...position, text: [atPeak ? "H₀ = best fit (2.00)" : `Best fit (${mean.toFixed(2)})`], dy: -15}),
+      Plot.text(atPeak ? [] : [nullPoint], {...position, text: () => "H₀", dy: -8,
+                dx: mean > mu0 ? -9 : 9, textAnchor: mean > mu0 ? "end" : "start"})
+    ]
+  });
+  plot.setAttribute("role", "img");
+  plot.setAttribute("aria-label", `Relative likelihood peaks at ${mean.toFixed(2)} mm. At the null mean of ${mu0.toFixed(2)} mm its height is ${ratio.toFixed(3)}.`);
+
+  return html`<div>${plot}
+    <p role="status" style="font-variant-numeric:tabular-nums">Λ = <strong>${ratio.toFixed(3)}</strong>
+    (${(100 * ratio).toFixed(1)}% of the peak). D = −2 log Λ = <strong>${statistic.toFixed(2)}</strong>.</p>
+  </div>`;
+}
+```

@@ -99,6 +99,14 @@ local function bank_question(question)
   return exam_prompt, bank_solution(question, exam_id)
 end
 
+local function examinable_test_types(attributes)
+  local tags = {}
+  for tag in (attributes["data-tags"] or ""):gmatch("%S+") do
+    tags[tag] = true
+  end
+  return not tags["hypothesis-test"] or tags["examinable"] == true
+end
+
 local function append_bank_questions(pool)
   local appendix = pandoc.path.join({quarto.project.directory, "content", "appendix"})
   local bank_directory = pandoc.path.join({appendix, "_question-bank"})
@@ -112,7 +120,8 @@ local function append_bank_questions(pool)
     -- Reuse the marked questions and worked answers without running the bank's code cells.
     pandoc.read(source, "markdown"):walk({
       Div = function(div)
-        if div.classes:includes("question") and div.attributes["data-exam-slot"] then
+        if div.classes:includes("question") and div.attributes["data-exam-slot"]
+            and examinable_test_types(div.attributes) then
           local prompt, solution = bank_question(div)
           pool.content:insert(prompt)
           pool.content:insert(solution)

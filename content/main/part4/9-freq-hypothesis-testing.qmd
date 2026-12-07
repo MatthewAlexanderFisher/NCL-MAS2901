@@ -1,1531 +1,640 @@
 ---
+jupyter: mas2901
 tbl-cap-location: bottom
 ---
 
 # Frequentist Hypothesis Testing {#sec-freq-hypothesis-test}
 
 {{< include ../../_figures/part4/frequentist-testing-shared.qmd >}}
-Recalling the <span class="xref-no-num">[main inference tasks @sec-inference-tasks]</span>, we now move from *interval estimation* to *hypothesis testing*.
+
+{{< include ../../_figures/part4/eggshell-testing-plots.qmd >}}
+
+A hypothesis test starts by **assuming the null hypothesis is true** and working out what results we would expect. We then ask whether the observed data provide sufficient evidence against that assumption.
+
+The examinable tests in this chapter are the **Normal mean test with known variance** and the **likelihood-ratio test**. Further tests are retained in the <span class="xref-no-num">[non-examinable section @sec-non-examinable-tests]</span>.
 
 ::: {.callout-note .learning-objectives .reader-only title="Learning objectives" appearance="simple"}
 By the end of this chapter, you should be able to:
 
-- state null and alternative hypotheses and choose a direction before examining the result;
-- distinguish Type I error, Type II error, significance level, size, $p$-value and power;
-- select and carry out the appropriate one-sample Z, $t$, CLT or likelihood-ratio test; and
-- report statistical evidence alongside effect size, uncertainty and modelling assumptions.
+- state hypotheses, choose a rejection region and carry out a test;
+- explain significance levels, Type I and Type II errors, and $p$-values;
+- derive and use a likelihood-ratio statistic, distinguishing exact and approximate null distributions; and
+- calculate and interpret power in simple cases.
 :::
-
-The chapter has two stages. First we develop the logic common to all tests: rejection regions, $p$-values and power. We then apply one common reporting template to the examinable tests.
-
-The term **hypothesis testing** reflects the logic of the scientific method:
-
-1. Propose a hypothesis about the world.  
-2. Collect data through experiment or observation.  
-3. Assess whether the data are consistent with that hypothesis.
-
-If the data look typical of what the hypothesis predicts, they do not provide evidence against it—but this alone is not positive evidence that it is true. If the data would be very unlikely were the hypothesis true, this is evidence *against* it.
-
-Whereas **interval estimation** gives a range of plausible parameter values, hypothesis testing poses a **yes/no question** about a specific value of the parameter $\theta$.
-
-To make this concrete, we will in this chapter work with **simple hypotheses**[^general-hypothesis-testing], where the null specifies a single value of the parameter.
-
-::: {#def-simple-hypothesis .definition}
-### Simple Hypothesis
-
-A **simple null hypothesis** asserts that the parameter takes one specific value:
-$$
-H_0 : \theta = \theta_0.
-$$
-
-The alternative hypothesis specifies which values of $\theta$ would count as evidence against the null.  
-In practice we consider two standard forms:
-
-- **Two-sided alternative** (departure in either direction):
-  $$
-  H_1 : \theta \neq \theta_0.
-  $$
-
-- **One-sided alternative** (departure in a specified direction):
-  $$
-  H_1 : \theta > \theta_0
-  \qquad \text{or} \qquad
-  H_1 : \theta < \theta_0.
-  $$
-  These express a scientific question for which only increases (or only decreases) in $\theta$ are relevant alternatives. The direction must be chosen **before looking at the data**.
-
-:::
-
-::: {.remark #rem-composite}
-### Relation to Composite One-Sided Nulls
-
-In more advanced treatments, one-sided tests are often written with a **composite** null hypothesis, e.g.
-$$
-H_0 : \theta \le \theta_0, \qquad H_1 : \theta > \theta_0.
-$$
-For the models considered in this course, the probability of a Type I error is maximised at the **boundary value** $\theta_0$.  
-Thus we may work with the simpler formulation $H_0 : \theta = \theta_0$ without loss of generality.
-:::
-
-<!-- At a conceptual level, any hypothesis test creates a <span class="xref-no-num">[partition @def-excl-exh-part]</span> of the parameter space into two regions: one in which the null holds and one in which it does not. The purpose of the test is to decide, using the observed data, which side of this partition is more consistent with the evidence. -->
-
-We proceed by examining the observed data $\underline{x}$ and asking whether $H_0$ is a plausible explanation. The frequentist reasoning is:
-
-1. **Assume $H_0$ is true.**  
-2. Use the statistical model to describe what data would typically look like under $H_0$.  
-3. Compare the actual data with this prediction. If the data appear highly unusual under $H_0$, this counts against the hypothesis.
-
-::: {.callout-important collapse="true" appearance="simple"}
-### Terminology: Reject vs. Accept
-
-A hypothesis test yields a **decision rule**, not a logical proof:
-
-- **Reject $H_0$**: the data are very unlikely under $H_0$ and so we treat this as evidence against it.  
-- **Fail to reject $H_0$** (sometimes informally called “accept $H_0$”): the data do not provide sufficiently strong evidence against the null.
-
-Neither outcome establishes the *truth* of the hypothesis; the terms merely indicate which side of the decision rule the observed data fall on.
-
-In this course we will use **“fail to reject”**, because it emphasises that not rejecting the null does not confirm it.
-:::
-
-
-::: {.content-visible unless-format="pdf"}
-
----
-
-```{=html}
-<details>
-<summary><strong>Explore rejection and non-rejection</strong></summary>
-```
-Suppose our model is
-
-$$
-X_i \mid \mu \sim \mathcal{N}(\mu, 10^2),
-$$
-
-and we observe $n=30$ measurements. We want to test
-
-$$
-H_0: \mu=200
-\qquad\text{against}\qquad
-H_1:\mu\neq200.
-$$
-
-**Predict.** Where must the observed sample mean fall for a $5\%$ two-sided test to reject? Then move the observed-mean control and compare your prediction with the displayed decision.
-
-{{< include ../../_figures/part4/reject-versus-accept.qmd >}}
-
-**Explain.** Moving outside the rejection region makes the data unusual under $H_0$; remaining inside means only that this test has not found sufficiently strong evidence against $H_0$.
-
-```{=html}
-</details>
-```
-
----
-
-:::
-
 
 ## The Testing Procedure {#sec-testing-procedure}
 
+::: {.example #exm-dino-egg-z-test-known-var}
+### Jurassic Park: Dinosaur Eggshell Thickness
 
-::: {#imp-test-outcomes .callout-important appearance="simple"}
-### Outcomes of a Hypothesis Test
+Imagine Dr Ian Malcolm, from *Jurassic Park*, investigating whether a dinosaur population has a mean eggshell thickness greater than the reference value of $2.00$ mm.
 
-Because hypothesis tests use **random sample data**, there is always a chance of reaching the wrong conclusion. A helpful way to understand this is to view the test as a **diagnostic system** — much like a fire alarm.
-
-1. **Starting Assumption:**  
-   A hypothesis test always begins by assuming the null hypothesis $H_0$ is **true**.
-
-2. **Triggering the Alarm:**  
-   We **reject $H_0$** only when the data provide strong evidence against this assumption.  
-   - *Analogy:* Rejecting $H_0$ corresponds to **“sounding the alarm”**.
-
-Given this interpretation, the interaction between the **true state of nature** and our **decision** leads to two kinds of errors.
-
-##### The Two Errors {.unnumbered}
-
----
-
-###### **Type I Error: The False Alarm** {.unnumbered}
-- **Scenario:** $H_0$ is actually **true**, but we decide to **reject** it.  
-- **Analogy:** The fire alarm goes off, but there is **no fire**.  
-- **Consequence:** We incorrectly claim evidence of an effect when none exists.
-
-This error is controlled by choosing a **significance level** $\alpha$:
-
+He plans to measure $n=25$ eggshells. We model their thicknesses as independent observations
 $$
-\Pr(\text{reject } H_0 \mid H_0 \text{ true})\leq\alpha.
+X_i\sim N(\mu,0.04),\qquad i=1,\ldots,25,
 $$
-
----
-
-###### **Type II Error: The Missed Detection** {.unnumbered}
-- **Scenario:** $H_0$ is actually **false**, but we **fail to reject** it.  
-- **Analogy:** A fire **is happening**, but the alarm **stays silent**.  
-- **Consequence:** We fail to detect a real effect.
-
----
-
-###### Summary of Outcomes {.unnumbered}
-
-The relationship between reality (the truth) and our decision is summarised below:
-
-| | **Truth: $H_0$ is True** <br>*(Nothing is happening)* | **Truth: $H_0$ is False** <br>*(Something is happening)* |
-| :--- | :--- | :--- |
-| **Decision: Reject $H_0$** <br>*(Sound Alarm)* | **Type I Error** <br>*(False Alarm)* | **Correct Decision** <br>*(Valid Detection)* |
-| **Decision: Fail to Reject $H_0$** <br>*(Stay Quiet)* | **Correct Decision** <br>*(Correctly ignored)* | **Type II Error** <br>*(Missed Detection)* |
-
-: **Outcomes of a hypothesis test.** The columns represent reality; the rows represent the statistical decision. {#tbl-decision-table}
-
+where $\mu$ is unknown and the population standard deviation is known to be $\sigma=0.2$ mm.
 :::
 
-The **significance level** $\alpha$ is an upper bound on the probability of a Type I error. A test is level $\alpha$ if
+::: {#def-simple-hypothesis .definition}
+### Null and Alternative Hypotheses
+
+The **null hypothesis** is the claim we assess. Here,
 $$
-\Pr(\text{reject } H_0 \mid H_0 \text{ true})\leq\alpha.
+H_0:\mu=2.00.
 $$
+It is a **simple null hypothesis** because it specifies one parameter value.
 
-The **size** is the actual Type I error probability (or its maximum over a composite null). For the simple, continuous tests used below, the rejection region is chosen so that the size equals $\alpha$; for discrete tests it may be smaller.
-
-A good test keeps this probability small, while aiming for a high probability of rejecting $H_0$ when $H_1$ is true. This probability is called the <span class="xref-no-num">[power @def-power]</span> of the test.
-
-To construct such a test, we summarise the sample with a **test statistic**
+The **alternative hypothesis** states the departures we want to detect. Since Malcolm is looking for an increase,
 $$
-T(\underline{X}),
+H_1:\mu>2.00.
 $$
-chosen so that its values tend to move in a predictable way when $H_0$ is false. The test statistic is the quantity we compare against the null hypothesis.
-
-### General Recipe {#sec-general-testing-strategy}
-
-To construct a test of **level** $\alpha$ for $H_0 : \theta = \theta_0$, we proceed as follows.
-
-1. **Specify the hypotheses.**  
-   Write down the simple null hypothesis
-   $$
-   H_0 : \theta = \theta_0,
-   $$
-   and choose an appropriate one-sided or two-sided alternative $H_1$.
-
-2. **Choose a test statistic.**  
-   Select a statistic $T(\underline{X})$ whose values tend to move in a predictable way when $H_0$ is false (for example, becoming large or small under $H_1$).
-
-3. **Find its distribution under $H_0$.**  
-   Determine (exactly or approximately) the sampling distribution of $T(\underline{X})$ assuming $H_0$ is true.
-
-4. **Define a rejection region $R_\alpha$.**  
-   For the chosen level $\alpha$, choose a set $R_\alpha$ of “extreme” values of $T$ such that
-   $$
-   \Pr\big(T \in R_\alpha \mid H_0\big) \leq \alpha,
-   $$
-   with equality when possible.
-
-   With a continuous test statistic and a simple null, this is usually straightforward:  
-   - a **one-sided test** uses one tail of the distribution of $T$ under $H_0$,  
-   - a **two-sided test** uses both tails.
-
-   If $T$ is discrete, the probability may be strictly less than $\alpha$, making the test *conservative* — although discrete test statistics are **not examinable**.
-
-5. **Compute the observed statistic.**  
-   From the data, calculate  
-   $$
-   T_{\text{obs}} = T(\underline{x}).
-   $$
-
-6. **Decision rule.**  
-   - If $T_{\text{obs}} \in R_\alpha$, **reject** $H_0$.  
-   - If $T_{\text{obs}} \notin R_\alpha$, **fail to reject**[^accept-vs-fail-to-reject] $H_0$.
-
-::: {#imp-ing-hypothesis .callout-important collapse="true" appearance="simple"}
-### Ingredients of a Hypothesis Test
-
-A hypothesis test is fully determined by two choices:
-
-1. A **test statistic** $T(\underline{X})$ that captures evidence against $H_0$.  
-2. A **rejection region** $R_\alpha$ describing which values of $T$ count as “too inconsistent” with $H_0$.
-
-There are usually many possible test statistics.  
-We prefer ones that are **sensitive to departures from $H_0$** — that is, statistics that give high **power**.
-
-Even once $T$ is chosen, different rejection regions are possible.  
-By convention we choose regions containing the **most extreme** values of $T$ in the direction specified by the alternative $H_1$, since this usually maximises power.
-
-To construct $R_\alpha$, we need the <span class="xref-no-num">[sampling distribution @def-sampling-distribution]</span> of $T(\underline{X})$ under $H_0$.  
-This distribution may be obtained exactly or approximated using <span class="xref-no-num">[asymptotic distributions @imp-term-asymptotic]</span>.
 :::
 
-::: {.definition #def-rejection-region}
+### The Sampling Distribution Under $H_0$ {.unnumbered}
+
+We now **assume $H_0$ is true** to work out what sampling variation would produce. With $\mu=2.00$, the sample mean has distribution
+$$
+\bar X\sim N\!\left(2.00,\frac{0.04}{25}\right)
+=N(2.00,0.04^2).
+$$
+Its standard deviation, the **standard error**, is $0.2/\sqrt{25}=0.04$ mm.
+
+Even if the population mean is exactly $2.00$, different samples give different sample means. This distribution describes that sampling variation.
+
+We use $\bar X$ as our **test statistic**: the sample quantity on which we base the decision. Its distribution assuming $H_0$ is true is called its **null distribution**.
+
+Large sample means support the alternative $\mu>2.00$. For example, a mean of $2.08$ would give stronger evidence for an increase than a mean of $2.02$.
+
+### Choosing a Rejection Rule {.unnumbered}
+
+Before observing the data, we choose to flag sample means in the **highest $5\%$ of the null distribution**. The cutoff is
+$$
+c=2.00+z_{0.95}(0.04)
+\approx2.00+1.645(0.04)=2.0658\text{ mm}.
+$$
+Our rule is: **reject $H_0$ if $\bar X>2.0658$**.
+
+[]{#fig-eggshell-rejection-rule}
+
+```{python}
+#| label: eggshell-rejection-rule
+#| echo: false
+#| fig-align: center
+#| renderings: [light, dark]
+#| fig-alt: "Normal sampling distribution of the sample mean, centred at 2.00 mm with standard error 0.04 mm. The area above the critical sample mean 2.0658 is shaded blue and has probability 0.05."
+
+for plot_mode in ["light", "dark"]:
+    draw_eggshell_testing_plot("rule", plot_mode)
+```
+
+*Under $H_0$, the upper 5% of sample means form the rejection region.*
+
+::: {#def-rejection-region .definition}
 ### Rejection Region
 
-Given a test statistic $T(\underline{X})$ and a chosen **significance level** $\alpha$, a **rejection region** is a subset $R_\alpha$ of the possible values of $T$ such that
+The **rejection region** $R_\alpha$ is the set of test-statistic values for which we reject $H_0$. Here the statistic is $\bar X$ and the region is
 $$
-\Pr\big(T \in R_\alpha \mid H_0\big) \leq \alpha,
+R_{0.05}=(2.0658,\infty).
 $$
-with equality whenever this is possible.
-
-This ensures that the probability of a Type I error (rejecting a true $H_0$) is at most $\alpha$.
-
-- With a **simple null** and a **continuous** test statistic, the equality above is usually achievable.  
-- With a **discrete** statistic, the probability may be strictly less than $\alpha$, making the test *conservative* — although discrete test statistics are **not examinable** in this module.
-
-In practice:
-
-- For a **two-sided test**, $R_\alpha$ consists of both tails of the distribution of $T$ under $H_0$.  
-- For a **one-sided test**, $R_\alpha$ is a single tail (upper or lower), depending on the direction of $H_1$.
-
-Other choices of $R_\alpha$ are mathematically possible, but by convention we use the **most extreme** values of $T$, because this typically maximises power.
 :::
 
+::: {#imp-test-outcomes .callout-important appearance="simple"}
+### Errors and Significance Level
 
-As our first example of a hypothesis test, we will deliberately pick a **bad** choice of test statistic $T$ and a couple of different rejection regions $R_\alpha$.
+Think of a **positive result** as detecting evidence for the alternative: the test **rejects $H_0$**. A **negative result** means the test **fails to reject $H_0$**, because there is insufficient evidence against it. A negative result does not establish that the null is true.
 
-::: {#exm-bad-test-statistic}
-#### A Terrible Hypothesis Test
+A **Type I error (false positive)** is rejecting $H_0$ when it is true. Here it means concluding that the population mean exceeds $2.00$ mm when it is actually $2.00$ mm.
 
-Suppose $X_1,\dots,X_n \overset{\text{iid}}{\sim} \mathcal{N}(\mu, 1)$ and we wish to test
+The **significance level** $\alpha$ is the largest Type I error probability we allow when choosing the rule. Here we chose $\alpha=0.05$. If $\mu=2.00$, the rule rejects in $5\%$ of repeated samples. This actual probability of a false positive is the **size** of the test.
 
-1. $H_0: \mu = 0$.
-2. $H_1: \mu \neq 0$.
+A **Type II error (false negative)** is failing to reject $H_0$ when the alternative is true. Here it means failing to detect an increase when the true mean exceeds $2.00$ mm.
 
-We choose $T = X_1$ as our **test statistic**.
+| Decision | $H_0$ is true | $H_1$ is true |
+|---|---|---|
+| Reject $H_0$ (positive) | **False positive:** Type I error | Correct decision |
+| Fail to reject $H_0$ (negative) | Correct decision | **False negative:** Type II error |
 
-(a) For a chosen $\alpha$, determine *two different* rejection regions.  
-(b) With the observed sample
-$$
-x_1=0.4,\; x_2=3.2,\; x_3=2.1,\; x_4=2.3,\; x_5=1.8,
-$$
-for which $\alpha$ would you **reject** $H_0$?
-
-```{=html}
-<details>
-<summary><strong>Solution</strong></summary>
-```
-
-**a. Two possible rejection regions**
-
-Under $H_0$ note that $T \sim \mathcal{N}(0,1)$.
-
-* **Conventional two-sided test:**
-  Reject if $T$ is very large in magnitude:
-  $$
-  R_\alpha^{(1)} = \{\, |T| > z_{1-\alpha/2} \,\}.
-  $$
-
-* **One-tail rule poorly matched to the stated two-sided alternative:**
-  Reject if $T$ is very large and positive only:
-  $$
-  R_\alpha^{(2)} = \{\,T > z_{1-\alpha}\,\}.
-  $$
-  This region also has probability $\alpha$ under $H_0$, but it only detects positive departures from $0$. It is therefore a valid level-$\alpha$ rule but a poor test of the stated two-sided alternative.
-
-There are infinitely many choices that are mathematically possible (e.g. a left-tail test, or even a symmetric band around $0$ with total mass $\alpha$), but these would be poor at detecting the alternatives we care about.
-
-**b. Observed value**
-
-Here $T_{\text{obs}} = x_1 = 0.4$.
-
-* For the two-sided region $R_\alpha^{(1)}$:
-  Reject if $|0.4| > z_{1-\alpha/2}$.
-  This happens only if $\alpha \geq 0.689$.
-
-* For the one-sided region $R_\alpha^{(2)}$:
-  Reject if $0.4 > z_{1-\alpha}$.
-  This requires $\alpha \geq 0.345$.
-
-So in both cases you would only reject $H_0$ at extremely large (non-standard) significance levels. At any usual choice like $\alpha=0.05$ or $0.01$, you fail to reject.
-
----
-
-**Why this test is terrible (and instructive):**
-
-* It **ignores $n-1$ observations**, so the *power* is extremely poor (see @exm-bad-test-statistic-power).
-* Different $R_\alpha$ give different answers, showing that both $T$ *and* $R_\alpha$ matter.
-* The statistic $X_1$ is a high variance indicator of $\mu$ it does not use the information in the full sample.
-
----
-
-```{=html}
-</details>
-```
-
+: Outcomes of a hypothesis test. {#tbl-decision-table}
 :::
 
-In @exm-bad-test-statistic we were essentially asking:
+### The Observed Sample and Its $p$-value {.unnumbered}
 
-> *“What is the smallest significance level $\alpha$ at which the observed test statistic would fall inside the rejection region?”*
+Malcolm now observes $\bar x=2.10$ mm. Since $2.10>2.0658$, the rule rejects $H_0$. There is evidence that the population mean eggshell thickness exceeds $2.00$ mm.
 
-This leads naturally to the definition of the **$p$-value**.
+We can also ask:
 
-::: {.definition #def-p-value}
+> If the population mean were $2.00$, how often would a sample of 25 give a mean of **$2.10$ or more**?
+
+A mean of $2.14$ would give stronger evidence for an increase than $2.10$, so it belongs in this probability too. We shade everything to the right of the observed mean.
+
+[]{#fig-eggshell-upper-p-value}
+
+```{python}
+#| label: eggshell-upper-p-value
+#| echo: false
+#| fig-align: center
+#| renderings: [light, dark]
+#| fig-alt: "The same null sampling distribution. A dashed line marks the observed sample mean 2.10 mm. The area at or above 2.10 is shaded orange and is approximately 0.0062."
+
+for plot_mode in ["light", "dark"]:
+    draw_eggshell_testing_plot("upper-p", plot_mode)
+```
+
+*For the upper one-sided test, the $p$-value is the null probability of a sample mean at least as large as 2.10 mm.*
+
+Standardising the sample mean gives
+\begin{align*}
+p&=\Pr_{\mu=2.00}(\bar X\ge2.10)\\
+&=\Pr\!\left(Z\ge\frac{2.10-2.00}{0.04}\right)
+=1-\Phi(2.5)\approx0.0062,
+\end{align*}
+where $Z\sim N(0,1)$. Under the null model, this happens in roughly six samples out of a thousand.
+
+::: {#def-p-value .definition}
 ### $p$-value
 
-Given an observed test statistic $T_{\text{obs}}$, the **$p$-value** is the smallest significance level $\alpha$ for which $T_{\text{obs}}$ would lie in the rejection region $R_\alpha$.
-
-Equivalently, it is the probability, under $H_0$, of obtaining a test statistic at least as extreme as $T_{\text{obs}}$:
+The **$p$-value** is the probability, under $H_0$, of a test statistic **at least as extreme as the observed value**, in the sense specified by the test and alternative:
 $$
-p = \Pr \big( T \text{ is at least as extreme as } T_{\text{obs}} \mid H_0 \big).
+p=\Pr(T\text{ at least as extreme as }t_{\mathrm{obs}}\mid H_0).
 $$
-
-- For a **two-sided** test, “extreme” means very large or very small values of $T$.  
-- For a **one-sided** test, “extreme” refers only to the tail specified by $H_1$.
+For this upper one-sided test, **at least as extreme means at least as large**.
 :::
 
-::: {.callout-warning appearance="simple"}
-**What a $p$-value is not.** It is not $\Pr(H_0\mid\underline{x})$, the probability that the result occurred “by chance,” or a measure of effect size. It measures how extreme the observed statistic is **under the null model**. Choose $\alpha$ and the direction of $H_1$ before inspecting the result; changing them afterwards invalidates the advertised Type I error control.
-:::
+The significance level $\alpha$ is chosen before observing the data; the $p$-value is calculated from the observed result. Reject when $p\le\alpha$. Here $0.0062<0.05$, agreeing with the rejection rule above.
 
-Almost all tests in practice are either **one-sided** or **two-sided**.  
-Restricting to these two cases fixes the *shape* of the rejection region.
+The $p$-value is **not the probability that $H_0$ is true**. We drew the curve assuming $\mu=2.00$, so the probability describes sample results under that assumption.
+
+### A Two-Sided Alternative {.unnumbered}
+
+For a different question, Malcolm could instead ask whether the mean **differs** from $2.00$ mm. He would then choose, before observing the data,
+$$
+H_0:\mu=2.00,\qquad H_1:\mu\ne2.00.
+$$
 
 ::: {#def-one-two-sided-tests}
 ### One-Sided and Two-Sided Tests
 
-* In a **one-sided test**, the alternative hypothesis $H_1$ specifies a direction.  
-
-  * Example: $H_0 : \mu = \mu_0$ vs. $H_1 : \mu > \mu_0$.
-    The rejection region then takes the form
-    $$
-    R_\alpha = \{\, T \mid T \ge c_\alpha \,\},
-    $$
-    so we only reject for *large* values of $T$.
-
-  * If the alternative is $H_1 : \mu < \mu_0$, the rejection region is
-    $$
-    R_\alpha = \{\, T \mid T \le c_\alpha \,\},
-    $$
-    so we only reject for *small* values of $T$.
-
-* In a **two-sided test**, the alternative hypothesis does not specify a direction  
-  (e.g. $H_1 : \mu \neq \mu_0$).
-
-  * The rejection region lies in both tails:
-    $$
-    R_\alpha = \{\, T \mid |T| \ge c_\alpha \,\}.
-    $$
-
-  * The total significance level $\alpha$ is usually split between the two tails, giving probability $\alpha/2$ to each under $H_0$.
-
+An alternative with $>$ or $<$ gives a **one-sided test**, looking for an increase or a decrease. An alternative with $\ne$ gives a **two-sided test**, looking for a departure in either direction.
 :::
 
-::: {.remark #rem-rejec-regs}
-#### Why these regions? 
-
-For a given test statistic, there are infinitely many possible rejection regions of level $\alpha$.
-In practice we choose the regions above because:
-
-- they contain the **most extreme values** of $T$ in the direction(s) where $H_1$ differs from $H_0$;  
-- such regions typically give the test the **highest power** against the alternatives we care about.
-
-So these rejection regions arise not from necessity, but because they are the most effective.
-:::
-### Power of a Test
-
-Recall from @tbl-decision-table that a hypothesis test may commit two types of error:
-
-- a **Type I error** (rejecting a true $H_0$),  
-- a **Type II error** (failing to reject a false $H_0$).
-
-To study both errors within a single framework, we introduce the **power function**, which records the probability that the test rejects $H_0$ at each possible parameter value.
-
-::: {#def-power}
-#### Power Function
-
-At each parameter value $\theta$, define the non-rejection probability and power by
+The observed mean $2.10$ is $0.10$ mm from the null value. For the two-sided $p$-value, equally strong or stronger departures are
 $$
-\beta(\theta)=\Pr_\theta(T\notin R_\alpha),
+\bar X\le1.90\qquad\text{or}\qquad\bar X\ge2.10.
+$$
+
+[]{#fig-eggshell-two-sided-p-value}
+
+```{python}
+#| label: eggshell-two-sided-p-value
+#| echo: false
+#| fig-align: center
+#| renderings: [light, dark]
+#| fig-alt: "The same null sampling distribution with both tails shaded orange: sample means at or below 1.90 mm and at or above 2.10 mm. These values are at least 0.10 mm from 2.00. Their combined probability is approximately 0.0124."
+
+for plot_mode in ["light", "dark"]:
+    draw_eggshell_testing_plot("two-sided-p", plot_mode)
+```
+
+*For the two-sided test, both tails count: sample means at least 0.10 mm from the null mean 2.00 mm.*
+
+By symmetry of the Normal distribution,
+\begin{align*}
+p&=\Pr_{\mu=2.00}(|\bar X-2.00|\ge0.10)\\
+&=\Pr(Z\le-2.5)+\Pr(Z\ge2.5)
+=2\{1-\Phi(2.5)\}\approx0.0124.
+\end{align*}
+The two-sided test also rejects at $5\%$. The conclusion is that the population mean **differs from** $2.00$ mm.
+
+Thus the alternative tells us what counts as a more extreme result: larger means for an upper one-sided test, smaller means for a lower one-sided test, or means farther from the null value in either direction for this two-sided test.
+
+### General Recipe {#sec-general-testing-strategy}
+
+[]{#imp-ing-hypothesis}
+
+The same steps apply to other hypothesis tests:
+
+1. **State the hypotheses** and the significance level $\alpha$ before examining the data.
+2. **Give the test statistic and its null distribution**, stating the model assumptions.
+3. **Write the rejection rule**, using the tail or tails specified by $H_1$.
+4. **Calculate the observed statistic** and decide whether to reject, or calculate the $p$-value and compare it with $\alpha$.
+5. **Conclude in context**, stating what the evidence tells us about the population parameter.
+
+[]{#examinable-hypothesis-tests}
+[]{#exact-hypothesis-tests}
+
+## Normal Mean Test: Known Variance {#sec-one-sample-normal-known-var}
+
+::: {#def-one-sample-z-test .definition}
+### One-Sample $Z$-Test
+
+Suppose $X_1,\ldots,X_n$ are independent $N(\mu,\sigma^2)$ observations, with $\sigma^2$ known. To test $H_0:\mu=\mu_0$, use
+$$
+Z=\frac{\bar X-\mu_0}{\sigma/\sqrt n}.
+$$
+Under $H_0$, $\bar X\sim N(\mu_0,\sigma^2/n)$, so **$Z\sim N(0,1)$ exactly**, for every sample size.
+:::
+
+::: {.example #exm-one-sample-normal-known-var-test}
+### Rejection Rules and $p$-values
+
+For observed statistic $z_{\mathrm{obs}}$, use the row matching the alternative. Here $z_p=\Phi^{-1}(p)$.
+
+| Alternative | Reject $H_0$ when | $p$-value |
+|---|---|---|
+| $H_1:\mu>\mu_0$ | $z_{\mathrm{obs}}>z_{1-\alpha}$ | $1-\Phi(z_{\mathrm{obs}})$ |
+| $H_1:\mu<\mu_0$ | $z_{\mathrm{obs}}<z_\alpha$ | $\Phi(z_{\mathrm{obs}})$ |
+| $H_1:\mu\ne\mu_0$ | $\lvert z_{\mathrm{obs}}\rvert>z_{1-\alpha/2}$ | $2\{1-\Phi(\lvert z_{\mathrm{obs}}\rvert)\}$ |
+
+At $5\%$, the upper one-sided critical value is $1.645$; the two-sided critical values are $\pm1.960$.
+:::
+
+[]{#rem-rejec-regs}
+
+The sign of $Z$ tells us whether the sample mean is above or below $\mu_0$. A **positive test result** means rejection. For example, $z_{\mathrm{obs}}=-2.5$ gives a positive result for a lower one-sided test at $5\%$, because $-2.5<-1.645$.
+
+For Malcolm's eggshell data, $z_{\mathrm{obs}}=(2.10-2.00)/0.04=2.5$. The upper one-sided and two-sided rules both reject, as in @sec-testing-procedure.
+
+For a two-sided $Z$-test, rejection is equivalent to the corresponding confidence interval excluding $\mu_0$. Here the $95\%$ interval is $2.10\pm1.96(0.04)=[2.0216,2.1784]$ mm.
+
+::: {.content-visible unless-format="pdf"}
+<details>
+<summary><strong>Explore rejection and non-rejection</strong></summary>
+
+{{< include ../../_figures/part4/reject-versus-accept.qmd >}}
+
+</details>
+:::
+
+## Likelihood-Ratio Tests {#sec-lrt}
+
+How well does a mean of $2.00$ mm fit Malcolm's data compared with the best-fitting mean, $2.10$ mm? A likelihood-ratio test answers this question by comparing two values of the <span class="xref-no-num">[likelihood @def-likelihood]</span>.
+
+::: {#def-lrt-simple .definition}
+### Likelihood Ratio: Simple Null
+
+For $H_0:\theta=\theta_0$ against $H_1:\theta\ne\theta_0$, define
+$$
+\Lambda(\underline x)
+=\frac{L(\theta_0;\underline x)}{L(\hat{\theta}_{\textrm{MLE}};\underline x)},
 \qquad
-\pi(\theta)=1-\beta(\theta)=\Pr_\theta(T\in R_\alpha).
+D=-2\log\Lambda(\underline X),
 $$
-
-- If $\theta \in H_0$, $\pi(\theta)$ is the **Type I error probability**, which by construction is at most $\alpha$.
-- If $\theta \in H_1$, $\beta(\theta)$ is the **Type II error probability** and $\pi(\theta)$ is the probability of **correctly rejecting $H_0$** at that value of $\theta$.
-
-Thus the power function $\pi(\theta)$ links both types of error in a single quantity: it should be small on $H_0$ and ideally large on $H_1$.
+where $\hat{\theta}_{\textrm{MLE}}$ maximises the likelihood over the full parameter space. The denominator is the height of the likelihood at its peak, so $0\le\Lambda\le1$.
 :::
 
-* **High power** means the test is good at detecting departures from $H_0$.  
-* **High specificity** means the test avoids false alarms (low Type I error).
+Think of $\Lambda$ as the **fraction of the peak height reached at the null value**. If the null value is at the peak, it fits the data as well as any other value and $\Lambda=1$, giving $D=0$. The lower its height compared with the peak, the stronger the evidence against $H_0$. As $\Lambda$ falls, $D=-2\log\Lambda$ grows.
 
-In practice there is a **trade-off**: reducing $\alpha$ lowers the chance of a Type I error but usually decreases power.
+Each point on the curve uses the same sample of eggshells and a different candidate mean. For Malcolm's sample, the peak is at $\bar x=2.10$ mm. At $\mu_0=2.00$ mm, the likelihood reaches only $4.4\%$ of that height.
 
-::: {#exm-bad-test-statistic-power}
-#### The Power of a Terrible Hypothesis Test
+:::: {.content-visible when-format="html"}
+::: {#lrt-likelihood-explorer}
+Move the observed mean to $2.00$ mm, then away in either direction. Watch the height at $H_0$.
 
-Continuing from @exm-bad-test-statistic, for each of the rejection regions
+{{< include ../../_figures/part4/eggshell-likelihood-ratio.qmd >}}
+:::
+::::
 
-1. $R_\alpha^{(1)} = \{\, |T| > z_{1-\alpha/2} \,\}$,  
-2. $R_\alpha^{(2)} = \{\, T > z_{1-\alpha} \,\}$,
+::: {#prp-lrt-test-statistic}
+### Computing the Statistic
 
-derive the **power functions** of the test as a function of $\mu$.
+Using the log-likelihood $\ell=\log L$,
+$$
+D=2\{\ell(\hat{\theta}_{\textrm{MLE}};\underline X)-\ell(\theta_0;\underline X)\}.
+$$
+:::
+
+[]{#prf-lrt-test-statistic}
+
+This follows from $\log(a/b)=\log a-\log b$. To calculate $D_{\mathrm{obs}}$, find the MLE and evaluate the log-likelihood at the MLE and at the null value.
+
+::: {#thm-wilks}
+### Large-Sample Null Distribution
+
+For a regular model with **one unknown parameter**, under $H_0$ and for large $n$,
+$$
+D\overset{\mathrm{approx.}}{\sim}\chi^2_1.
+$$
+Reject $H_0$ if $D_{\mathrm{obs}}>\chi^2_{1,1-\alpha}$. This result is called **Wilks' theorem**; its name is not examinable.
+:::
+
+Some models give an exact null distribution, as in the following example.
+
+::: {.example #exm-lrt-normal-mean}
+### LRT for a Normal Mean: Known Variance
+
+For independent $X_i\sim N(\mu,\sigma^2)$ with $\sigma^2$ known, derive the likelihood-ratio statistic for $H_0:\mu=\mu_0$ against $H_1:\mu\ne\mu_0$. Apply it to Malcolm's sample of 25 eggshells, with $\bar x=2.10$ mm, $\mu_0=2.00$ mm and $\sigma=0.2$ mm.
 
 ```{=html}
 <details>
 <summary><strong>Solution</strong></summary>
 ```
-The alternative hypothesis is $H_1 : \mu \neq 0$.  
-Under this alternative, the test statistic has distribution
-$$
-T = X_1 \sim \mathcal{N}(\mu, 1).
-$$
 
----
+The log-likelihood is
+$$
+\ell(\mu;\underline x)
+=-\frac n2\log(2\pi\sigma^2)
+-\frac1{2\sigma^2}\sum_{i=1}^n(x_i-\mu)^2,
+$$
+and the maximum likelihood estimate of the mean is $\hat{\mu}_{\textrm{MLE}}=\bar x$. Use
+$$
+\sum_{i=1}^n(x_i-\mu_0)^2
+=\sum_{i=1}^n(x_i-\bar x)^2+n(\bar x-\mu_0)^2
+$$
+to obtain
+\begin{align*}
+D_{\mathrm{obs}}
+&=2\{\ell(\bar x;\underline x)-\ell(\mu_0;\underline x)\}\\
+&=\frac1{\sigma^2}
+\left\{\sum_i(x_i-\mu_0)^2-\sum_i(x_i-\bar x)^2\right\}\\
+&=\frac{n(\bar x-\mu_0)^2}{\sigma^2}.
+\end{align*}
 
-**1. Two-sided region**
+For the random sample,
+$$
+\boxed{D=\frac{n(\bar X-\mu_0)^2}{\sigma^2}=Z^2.}
+$$
+Under $H_0$, $Z\sim N(0,1)$ exactly. The square of a standard Normal variable has a $\chi^2_1$ distribution, so **$D\sim\chi^2_1$ exactly**, for every $n$.
 
+For $n=25$, $\bar x=2.10$, $\mu_0=2.00$ and $\sigma^2=0.04$,
 $$
-R_\alpha^{(1)} = \{\, |T| > z_{1-\alpha/2} \,\}.
+D_{\mathrm{obs}}=\frac{25(2.10-2.00)^2}{0.04}=6.25.
 $$
+Since $6.25>\chi^2_{1,0.95}=3.841$, reject $H_0$. There is evidence that the population mean eggshell thickness differs from $2.00$ mm.
 
-We reject when the absolute value of the statistic is large. The power is  
-$$
-\Pr(|T| > z_{1-\alpha/2})
-= \Pr(T > z_{1-\alpha/2}) + \Pr(T < -z_{1-\alpha/2}).
-$$
-
-Standardise using $Z = T - \mu$, where $Z \sim \mathcal{N}(0,1)$:
-$$
-\Pr(T > z_{1-\alpha/2}) = \Pr(Z > z_{1-\alpha/2} - \mu),
-$$
-$$
-\Pr(T < -z_{1-\alpha/2}) = \Pr(Z < -z_{1-\alpha/2} - \mu).
-$$
-
-Hence the power function is
-$$
-\Pr(|T| > z_{1-\alpha/2})
-= 1 - \Phi(z_{1-\alpha/2} - \mu)
-  + \Phi(-z_{1-\alpha/2} - \mu).
-$$
-
----
-
-**2. One-sided region**
-
-$$
-R_\alpha^{(2)} = \{\, T > z_{1-\alpha} \,\}.
-$$
-
-Here we reject only for large positive values of the statistic. The power is  
-$$
-\Pr(T > z_{1-\alpha})
-  = \Pr(Z > z_{1-\alpha} - \mu)
-  = 1 - \Phi(z_{1-\alpha} - \mu).
-$$
-
----
-
-**Summary**
-
-For the **two-sided test**,
-$$
-\pi(\mu)
-= 1 - \big[ \Phi(z_{1-\alpha/2} - \mu)
-            - \Phi(-z_{1-\alpha/2} - \mu) \big].
-$$
-
-For the **one-sided test**,
-$$
-\pi(\mu)
-= 1 - \Phi(z_{1-\alpha} - \mu).
-$$
-
-Both satisfy $\pi(0) = \alpha$ when $\mu = 0$, as required for an exact level-$\alpha$ test.
-
+This agrees with Malcolm's two-sided $Z$-test. Both rules reject for $|Z|>z_{0.975}$ because $\chi^2_{1,0.95}=z_{0.975}^2$.
 
 ```{=html}
 </details>
 ```
-
 :::
 
+## Power of a Test {#sec-power}
 
+[]{#power-of-a-test}
 
-::: {.content-visible unless-format="pdf"}
+Return to Malcolm's original **upper one-sided test**. He takes a sample of 25 eggshells and rejects $H_0$ if $\bar X>2.0658$ mm. Suppose the population really does have thicker shells. **How often will this rule detect the increase?**
 
----
+::: {.example #exm-normal-test-power}
+### Detecting an Increase in Eggshell Thickness
+
+Suppose the **true population mean** is $\mu=2.10$ mm. In @sec-testing-procedure, $2.10$ mm was one *observed sample mean*. Here we imagine taking fresh samples from a population with that mean.
+
+The dashed line marks Malcolm's cutoff in both panels. Which shaded area gives the probability of detecting the increase? Calculate that probability and the probability of missing it.
+
+```{python}
+#| label: eggshell-power
+#| echo: false
+#| fig-align: center
+#| renderings: [light, dark]
+#| fig-alt: "Two sampling distributions for the mean of 25 eggshells, both with standard error 0.04 mm. Both shade sample means above 2.0658 mm. With true mean 2.00 mm this is the upper 5 percent. With true mean 2.10 mm most of the curve lies above the cutoff."
+
+for plot_mode in ["light", "dark"]:
+    draw_eggshell_power_plot(plot_mode)
+```
 
 ```{=html}
 <details>
-  <summary><strong>Explore power and significance level</strong></summary>
+<summary><strong>Solution</strong></summary>
 ```
 
-The following plot displays the two power curves in @exm-bad-test-statistic-power. 
+The lower panel gives the **power** at $\mu=2.10$. Under that assumption, $\bar X\sim N(2.10,0.04^2)$, so
+$$
+\Pr_{\mu=2.10}(\bar X>2.0658)
+=1-\Phi\!\left(\frac{2.0658-2.10}{0.04}\right)
+=\Phi(0.855)\approx0.804.
+$$
+Across repeated samples of 25, Malcolm would detect this increase about $80.4\%$ of the time. The other $19.6\%$ of samples give $\bar X\le2.0658$, a **false negative**.
 
-The blue line plots $\mathrm{Power}(\mu) = 1 - \Big[ \Phi(z_{1-\alpha/2} - \mu) - \Phi(-z_{1-\alpha/2} - \mu)\Big]$ and the red line plots $\mathrm{Power}(\mu)  = 1 - \Phi(z_{1-\alpha} - \mu)$.
+```{=html}
+</details>
+```
+:::
 
-**Predict.** Which test should have greater power for a positive departure, and what cost is paid when $\alpha$ is reduced?
+::: {#def-power}
+### Power Function
+
+The **power function** gives the probability that a fixed test rejects $H_0$ for each possible true value $\theta$. If $T$ is the test statistic and $R_\alpha$ its rejection region, then
+$$
+\pi(\theta)=\Pr_\theta(T\in R_\alpha).
+$$
+At the null value this is the probability of a **false positive**. At a value in the alternative it is the probability of a **correct detection**, and $1-\pi(\theta)$ is the probability of a Type II error.
+:::
+
+### Power for the Normal Mean Test
+
+To find power for any true mean $\mu$, keep the rejection rule and change the sampling distribution. Since $\bar X\sim N(\mu,\sigma^2/n)$, the test statistic has distribution
+$$
+Z=\frac{\bar X-\mu_0}{\sigma/\sqrt n}\sim N(\delta_n,1),
+\qquad \delta_n=\frac{\mu-\mu_0}{\sigma/\sqrt n}.
+$$
+Here $\delta_n$ measures how many standard errors separate the true mean from the null value. In Malcolm's example it is $(2.10-2.00)/0.04=2.5$.
+
+- For the **upper one-sided test**, reject if $Z>c$, where $c=z_{1-\alpha}$. Since $Z-\delta_n\sim N(0,1)$,
+  $$
+  \pi_n(\mu)=\Pr_\mu(Z>c)=1-\Phi(c-\delta_n).
+  $$
+- For the **two-sided test**, reject if $|Z|>c$, where $c=z_{1-\alpha/2}$. Add the probabilities in the two tails,
+  $$
+  \pi_n(\mu)=\Pr_\mu(Z>c)+\Pr_\mu(Z<-c)
+  =1-\Phi(c-\delta_n)+\Phi(-c-\delta_n).
+  $$
+
+For the upper one-sided test, larger true means are easier to detect. We can see this from the first formula using $\Phi'=\phi$,
+$$
+\frac{\mathrm d\pi_n(\mu)}{\mathrm d\mu}
+=\phi(c-\delta_n)\frac{\sqrt n}{\sigma}>0.
+$$
+
+Sample size also matters. At a fixed mean in the alternative, increasing $n$ reduces the standard error. The true mean is then more standard errors from $\mu_0$, and power increases. Under $H_0$, $\delta_n=0$ and both tests still reject with probability $\alpha$.
+
+::: {.example #exm-bad-test-statistic}
+### Measuring One Eggshell or All 25
+
+[]{#exm-bad-test-statistic-power}
+
+Malcolm could base his decision on just the first eggshell, $X_1$, or on the mean of all 25, $\bar X$. Both tests look for an increase above $2.00$ mm and use a $5\%$ significance level.
+
+1. What cutoff should he use for $X_1$? Compare the powers of the two tests when $\mu=2.10$ mm.
+2. If the first eggshell leads to rejection, must the test using all 25 reject as well?
+
+```{=html}
+<details>
+<summary><strong>Solution</strong></summary>
+```
+
+1. Under $H_0$, $X_1\sim N(2.00,0.2^2)$, so the single-eggshell test rejects for $X_1>2.00+1.645(0.2)=2.329$ mm. Its power at $\mu=2.10$ is
+   $$
+   \Pr_{\mu=2.10}(X_1>2.329)=1-\Phi\!\left(\frac{2.329-2.10}{0.2}\right)\approx0.126.
+   $$
+   At any true mean $\mu$, this rule has power $1-\Phi((2.329-\mu)/0.2)$, however many additional eggshells Malcolm measures. Using all 25 reduces the standard error and raises the chance of detecting this increase from about $13\%$ to $80\%$. Both tests have a $5\%$ false-positive rate.
+2. Suppose the first shell measures $2.36$ mm and the other 24 average $2.00$ mm. The first measurement exceeds $2.329$, but the full sample mean is $(2.36+24\times2.00)/25=2.0144$ mm, below $2.0658$. **Higher power means more detections across repeated samples.** The two rules can give different decisions on a particular sample.
+
+```{=html}
+</details>
+```
+:::
+
+::: {.content-visible unless-format="pdf"}
+<details>
+<summary><strong>Explore power and significance level</strong></summary>
+
+Vary $\alpha$ to see how often Malcolm's upper one-sided and two-sided tests detect different true mean eggshell thicknesses.
 
 {{< include ../../_figures/part4/test-power.qmd >}}
 
-**Observe and explain.** A correctly directed one-sided test concentrates its rejection probability in one tail. Reducing $\alpha$ reduces false alarms but also lowers power; increasing sample size or effect size usually raises power.
-
-```{=html}
 </details>
-```
-
----
-
 :::
 
-## Examinable Hypothesis Tests
+## Non-Examinable Hypothesis Tests {#sec-non-examinable-tests}
 
-Use the assumptions to select a method before inserting numbers:
+[]{#non-examinable-hypothesis-tests}
 
-| Setting | Test statistic under $H_0$ | Status |
-|---|---|---|
-| Normal mean, $\sigma^2$ known | $Z=(\bar X-\mu_0)/(\sigma/\sqrt n)$ | Exact Z-test |
-| Normal mean, $\sigma^2$ unknown | $T=(\bar X-\mu_0)/(S/\sqrt n)$ | Exact $t_{n-1}$ test |
-| General population mean, large $n$ | Studentised sample mean | CLT approximation |
-| General regular parametric model | $-2\log\lambda$ | Asymptotic likelihood-ratio test |
+The tests in this section are **not examinable**. They extend the same testing procedure to other settings. The confidence-interval methods in Chapter 7 remain examinable as listed on the <span class="xref-no-num">[revision sheet @sec-examinable-content-summary]</span>.
 
-For every worked test, use the same reporting template: **hypotheses and direction; assumptions; statistic and null distribution; $p$-value or rejection rule; contextual conclusion, effect size and uncertainty.**
+### Normal Mean: Unknown Variance (not examinable) {#sec-one-sample-normal-unknown-var}
 
-### Exact Hypothesis Tests
+::: {#def-one-sample-t-test .definition}
+### One-Sample $t$-Test
 
-So far we have described hypothesis tests in general: size, power, rejection regions, and the power function.  
-
-We now turn to **concrete examples** where the distribution of the test statistic under $H_0$ is known exactly.
-
-In this subsection we focus on **exact tests** that are **examinable** in this module.
-
-#### One-Sample Z Test for a Normal Mean (Known Variance) {#sec-one-sample-normal-known-var}
-
-In @exm-bad-test-statistic, we considered i.i.d. normally distributed data with known variance but chose a **bad** test statistic. For general i.i.d. $X_i \sim \mathcal{N}(\mu, \sigma^2)$, it is much more natural to use the <span class="xref-no-num">[sample mean @def-sample-mean]</span>,
+For independent $N(\mu,\sigma^2)$ observations with $\sigma^2$ unknown, test $H_0:\mu=\mu_0$ using
 $$
-\bar{X} = \frac{1}{n}\sum_{i=1}^n X_i
-\sim \mathcal{N}\!\left(\mu, \frac{\sigma^2}{n}\right),
-$$
-to test $H_0 : \mu = \mu_0$ against a one-sided or two-sided alternative. Let us formalise this.
-
-::: {#exm-one-sample-normal-known-var-test}
-### One-Sample Normal Test (known variance)
-
-Suppose we have i.i.d. data $X_i \sim \mathcal{N}(\mu, \sigma^2)$ with $\sigma^2$ known. We wish to test 
-$$
-H_0: \mu = \mu_0
-$$
-against the following **alternative hypotheses**:
-
-1. **Two-sided:** $H_1 : \mu \neq \mu_0.$
-2. **Upper one-sided:** $H_1 : \mu > \mu_0.$
-3. **Lower one-sided:** $H_1 : \mu < \mu_0.$
-
-Using the test statistic
-$$
-T = \bar{X} = \frac{1}{n}\sum_{i=1}^n X_i,
-$$
-and the fact that under $H_0$ we have
-$$
-\bar{X} \sim \mathcal{N}\!\left(\mu_0, \frac{\sigma^2}{n}\right),
-$$
-derive the **one-sided** and **two-sided** rejection regions for a test of level $\alpha$.
-
-*(Hint: standardise $\bar{X}$ to obtain a $\mathcal{N}(0,1)$ test statistic.)*
-
-```{=html}
-<details>
-<summary><strong>Solution</strong></summary>
-```
-**1. Two-sided test: $H_0 : \mu = \mu_0$ vs. $H_1 : \mu \neq \mu_0$.**
-
-Under the null hypothesis,
-$$
-T = \bar{X} \sim \mathcal{N}\left(\mu_0,\; \frac{\sigma^2}{n}\right).
-$$
-
-Standardise the statistic:
-$$
-Z = \frac{T - \mu_0}{\sigma/\sqrt{n}} \sim \mathcal{N}(0,1).
-$$
-
-A two-sided level-$\alpha$ test rejects when $|Z|$ is too large:
-$$
-\Pr(|Z| > z_{1-\alpha/2}) = \alpha.
-$$
-
-Translating back to $T$, the rejection region is
-$$
-R_\alpha
-= \left\{\, T \;\middle|\; |T - \mu_0| > \frac{\sigma}{\sqrt{n}}\, z_{1-\alpha/2} \right\}.
-$$
-
----
-
-**2. Upper one-sided test: $H_0 : \mu = \mu_0$ vs. $H_1 : \mu > \mu_0$.**
-
-Under the null,
-$$
-T \sim \mathcal{N}\left(\mu_0, \frac{\sigma^2}{n}\right),
-$$
-so the standardised statistic is
-$$
-Z = \frac{T - \mu_0}{\sigma/\sqrt{n}} \sim \mathcal{N}(0,1).
-$$
-
-A level-$\alpha$ upper-tail test rejects when
-$$
-Z > z_{1-\alpha}.
-$$
-
-Thus the rejection region for $T$ is
-$$
-R_\alpha
-= \left\{\, T \;\middle|\; T > \mu_0 + \frac{\sigma}{\sqrt{n}}\, z_{1-\alpha} \right\}.
-$$
-
----
-
-**3. Lower one-sided test: $H_0 : \mu = \mu_0$ vs. $H_1 : \mu < \mu_0$.**
-
-Using the same standardised statistic
-$$
-Z = \frac{T - \mu_0}{\sigma/\sqrt{n}} \sim \mathcal{N}(0,1),
-$$
-a level-$\alpha$ lower-tail test rejects when
-$$
-Z < z_{\alpha}.
-$$
-
-Therefore the rejection region in terms of $T$ is
-$$
-R_\alpha
-= \left\{\, T \;\middle|\; T < \mu_0 + \frac{\sigma}{\sqrt{n}}\, z_{\alpha} \right\}.
-$$
-
-
-```{=html}
-</details>
-```
-:::
-
- The test in @exm-one-sample-normal-known-var-test is fundamental: it is the basis for the **approximate hypothesis tests** derived later in @sec-clt-approx-test (CLT-based tests) and @sec-mle-approx-test (MLE-based tests).
-
-::: {.definition #def-one-sample-z-test}
-
-### One-Sample Z Test for a Normal Mean (Known Variance)
-
-Let
-$$
-X_1,\ldots, X_n \overset{\text{i.i.d.}}{\sim} \mathcal{N}(\mu,\sigma^2)
-$$ 
-with $\sigma^2$ **known**, and let $\bar{X}$ be the <span class="xref-no-num">[sample mean @def-sample-mean]</span>.
-
-A level-$\alpha$ test of $H_0 : \mu = \mu_0$ uses the statistic
-$$
-T = \frac{\bar{X} - \mu_0}{\sigma/\sqrt{n}},
-$$
-which satisfies $T \sim \mathcal{N}(0,1)$ under $H_0$.
-
----
-
-###### Performing the Test {.unnumbered}
-
-Given $H_0 : \mu = \mu_0$ and a chosen  <span class="xref-no-num">[one-sided or two-sided alternative @def-one-two-sided-tests]</span> $H_1$, a level-$\alpha$ test proceeds as follows:
-
-1. **Compute the observed test statistic**
-   $$
-   T_{\mathrm{obs}}
-   = \frac{\bar{x} - \mu_0}{\sigma/\sqrt{n}}.
-   $$
-
-2. **Apply the rejection rule** according to the form of $H_1$:
-
-   - **Two-sided test ($H_1 : \mu \neq \mu_0$):** Reject $H_0$ if  
-     $$
-     |T_{\mathrm{obs}}| > z_{1-\alpha/2}.
-     $$
-
-   - **Upper one-sided test ($H_1 : \mu > \mu_0$):** Reject $H_0$ if  
-     $$
-     T_{\mathrm{obs}} > z_{1-\alpha}.
-     $$
-
-   - **Lower one-sided test ($H_1 : \mu < \mu_0$):** Reject $H_0$ if  
-     $$
-     T_{\mathrm{obs}} < z_{\alpha}.
-     $$
-
-:::
-
-::: {.example #exm-dino-egg-z-test-known-var}
-### Dinosaur Eggshell Thickness: Z-Test with Known Variance
-
-Dr. Ian Malcolm, a palaeontologist, is studying a clutch of fossilised dinosaur eggs from a single Late Cretaceous nesting site.  
-From 24 intact eggs, he measures the eggshell thickness (in mm) and obtains a sample mean of  
-$$
-\bar{x} = 2.08 \text{ mm}.
-$$
-
-Comparative data from closely related modern bird species suggest that, for this clade, eggshell thickness can be modelled as
-$$
-X \sim \mathcal{N}(\mu, \sigma^2),
-$$
-with a **known** variance of $\sigma^2 = 0.04 \text{ mm}^2$,
-so the standard deviation is $\sigma = 0.2 \text{ mm}$.
-
-Some researchers claim that this dinosaur species had eggshell thickness similar to its modern relatives, with mean $\mu_0 = 2.0 \text{ mm}.$
-
-We want to test whether the fossil evidence is consistent with this claim. Perform a **two-sided Z-test** at level $\alpha = 0.05$:
-$$
-H_0 : \mu = 2.0,
+T=\frac{\bar X-\mu_0}{S/\sqrt n},
 \qquad
-H_1 : \mu \neq 2.0.
+S^2=\frac1{n-1}\sum_{i=1}^n(X_i-\bar X)^2.
 $$
-
-```{=html}
-<details>
-<summary><strong>Solution</strong></summary>
-```
-Under $H_0 : \mu = 2.0$,
-$$
-Z 
-= \frac{\bar{X} - \mu_0}{\sigma/\sqrt{n}}
-= \frac{2.08 - 2.0}{0.2 / \sqrt{24}}.
-$$
-
-Compute the denominator:
-$$
-\frac{0.2}{\sqrt{24}}
-= \frac{0.2}{4.89898}
-\approx 0.0408248.
-$$
-
-Thus the observed statistic is
-$$
-Z_{\text{obs}}
-= \frac{0.08}{0.0408248}
-\approx 1.95959.
-$$
-
-For a two-sided test with $\alpha = 0.05$, the rejection region is
-$$
-|Z| > z_{1-\alpha/2} = z_{0.975}\approx 1.95996.
-$$
-
-Since $1.95959<1.95996$, we **fail to reject** $H_0$ at the $5\%$ level. Equivalently, the two-sided $p$-value is
-$$
-p=2\{1-\Phi(1.95959)\}\approx0.05004,
-$$
-which is just above $0.05$. Carrying sufficient precision matters in a deliberately borderline example.
-
-There is not enough statistical evidence to conclude that the mean eggshell thickness differs from  
-$2.0$ mm in this dinosaur population.
-
-
-```{=html}
-</details>
-```
-
+Under $H_0$, $T\sim t_{n-1}$ **exactly**. Use the same rejection-tail choices as for the $Z$-test, replacing $z_p$ by $t_{n-1,p}$.
 :::
-
-::: {.callout-important appearance="simple"}
-**Confidence-interval duality.** For a two-sided level-$\alpha$ Z-test, $H_0:\mu=\mu_0$ is rejected exactly when the corresponding $100(1-\alpha)\%$ confidence interval excludes $\mu_0$. Here the $95\%$ interval just contains $2.0$ mm, agreeing with the test. This equivalence links the methods, but neither statistical significance nor interval exclusion says whether the difference is scientifically important.
-:::
-
-#### One-Sample Normal (unknown variance) {#sec-one-sample-normal-unknown-var}
-
-In the confidence interval section (@def-normal-ci-unknown-var) we saw that replacing the unknown variance $\sigma^2$ with the sample variance $S^2$ leads to a **Student–$t$ distribution**.  
-The same idea gives an **exact hypothesis test** for $\mu$ when $\sigma^2$ is unknown.
-
-::: {.definition #def-one-sample-t-test}
-### One-Sample $t$-Test (unknown variance)
-
-Suppose we have an i.i.d. Normally distributed sample of size $n$
-$$
-X_1,\ldots, X_n \overset{\text{i.i.d.}}{\sim} \mathcal{N}(\mu,\sigma^2)
-$$ 
-with $\sigma^2$ **unknown**.
-
-A level-$\alpha$ test of $H_0 : \mu = \mu_0$ uses the statistic
-$$
-T = \frac{\bar{X} - \mu_0}{S/\sqrt{n}},
-$$
-where $S^2$ is the <span class="xref-no-num">[sample variance @def-sample-variance]</span> and $\bar{X}$ is the <span class="xref-no-num">[sample mean @def-sample-mean]</span>. Under $H_0 : \mu = \mu_0$,
-$$
-T \sim t_{n-1},
-$$
-where $t_{n-1}$ is the Student-$t$ distribution with $n-1$ degrees of freedom.
-
----
-
-###### Performing the Test {.unnumbered}
-
-Given $H_0 : \mu = \mu_0$ and a chosen  <span class="xref-no-num">[one-sided or two-sided alternative @def-one-two-sided-tests]</span> $H_1$, a level-$\alpha$ test proceeds as follows:
-
-1. **Compute the observed test statistic**
-   $$
-   T_{\mathrm{obs}} = \frac{\bar{x} - \mu_0}{s/\sqrt{n}},
-   $$
-   where $s = \sqrt{\frac{1}{n-1}\sum_{i=1}^n (x_i - \bar{x})^2}$ is the square root of the **observed** <span class="xref-no-num">[sample variance @def-sample-variance]</span>.
-
-2. **Apply the rejection rule** according to the form of $H_1$:
-
-   - **Two-sided test ($H_1 : \mu \neq \mu_0$):** Reject $H_0$ if  
-     $$
-     |T_{\mathrm{obs}}| > t_{n-1,\, 1-\alpha/2}.
-     $$
-
-   - **Upper one-sided test ($H_1 : \mu > \mu_0$):** Reject $H_0$ if  
-     $$
-     T_{\mathrm{obs}} > t_{n-1,\, 1-\alpha}.
-     $$
-
-   - **Lower one-sided test ($H_1 : \mu < \mu_0$):** Reject $H_0$ if  
-     $$
-     T_{\mathrm{obs}} < t_{n-1,\,\alpha}.
-     $$
-
-:::
-
 
 ::: {.example #exm-dino-egg-t-test-unknown-var}
-### Dinosaur Eggshell Thickness: $t$-Test with Unknown Variance
-Continuing from @exm-dino-egg-z-test-known-var, Dr. Ian Malcolm now realises that the variance in eggshell thickness is **not** reliably known for this extinct species. We therefore treat both $\mu$ and $\sigma^2$ as unknown.
+### Eggshell Thickness: Unknown Variance
 
-We now perform a **two-sided $t$-test** at level $\alpha = 0.05$:
-$$
-H_0 : \mu = 2.0, \qquad H_1 : \mu \neq 2.0.
-$$
-
-Dr Malcolm measures the thicknesses of **24** intact eggs, obtaining a sample mean $\bar{x} = 2.08\text{ mm}$ and sample variance  
-$$
-s^2 = 0.0441\text{ mm}^2 \qquad (s = 0.21\text{ mm}).
-$$
+Suppose the eggshell sample has $n=25$, $\bar x=2.10$ mm and $s=0.21$ mm. Test $H_0:\mu=2.00$ against $H_1:\mu\ne2.00$ at the $5\%$ level when the population variance is unknown.
 
 ```{=html}
 <details>
 <summary><strong>Solution</strong></summary>
 ```
-The $t$-statistic is
-$$
-T = \frac{\bar{X} - \mu_0}{S/\sqrt{n}}
-  = \frac{2.08 - 2.0}{0.21/\sqrt{24}}
-  \approx \frac{0.08}{0.0429}
-  \approx 1.86.
-$$
 
-Under $H_0$, this statistic follows a $t$-distribution with $n-1 = 23$ degrees of freedom:
+Using the sample standard deviation gives
 $$
-T \sim t_{23}.
+t_{\mathrm{obs}}=\frac{2.10-2.00}{0.21/\sqrt{25}}\approx2.381.
 $$
-
-For a two-sided test at significance level $\alpha = 0.05$, the critical value is
-$$
-t_{23, \, 1-\alpha/2} = t_{23, \, 0.975} \approx 2.069.
-$$
-
-Since
-$$
-|T_{\text{obs}}| \approx 1.86 \;<\; 2.069,
-$$
-we **fail to reject** the null hypothesis at the 5% level.
-
-There is insufficient statistical evidence to conclude that the mean eggshell thickness differs from  
-$2.0\text{ mm}$ in this dinosaur population.
+Under $H_0$, $T\sim t_{24}$. Since $2.381>t_{24,0.975}=2.064$, we reject $H_0$. There is evidence that the population mean eggshell thickness differs from $2.00$ mm.
 
 ```{=html}
 </details>
 ```
-
 :::
 
 
-### Approximate Hypothesis Tests
+[]{#approximate-hypothesis-tests}
 
-#### CLT based tests of the mean {#sec-clt-approx-test}
+### CLT Tests for the Mean (not examinable) {#sec-clt-approx-test}
 
-Recall that the <span class="xref-no-num">[Central Limit Theorem @thm-clt]</span> tells us that for an i.i.d. sample
-$$
-X_1,\ldots,X_n \overset{\text{i.i.d.}}{\sim} \text{Distribution}(\underline{\theta}),
-$$
-with population mean $\mathrm{E}[X_i] = \mu$ and finite variance $\mathrm{Var}(X_i) = \sigma^2 < \infty$, the sample mean satisfies
-$$
-\bar{X} \;\overset{\text{approx.}}{\sim}\;
-\mathcal{N}\!\left(\mu,\; \frac{\sigma^2}{n}\right)
-\qquad \text{for large } n.
-$$
+::: {#def-clt-test .definition}
+### Approximate CLT Test
 
-Therefore, for i.i.d. data with finite variance and a sufficiently large sample, we can perform an **approximate hypothesis test for the population mean** without assuming a Normal population:
-$$
-H_0 : \mu = \mu_0,
-$$
-against either one-sided or two-sided alternatives.
+For an i.i.d. sample with mean $\mu$ and finite, positive variance $\sigma^2$, the CLT gives an approximate test of $H_0:\mu=\mu_0$ for large $n$:
 
-There are two practically important cases, mirroring the <span class="xref-no-num">[One-Sample Z-test @def-one-sample-z-test]</span> and the <span class="xref-no-num">[One-Sample $t$-test @def-one-sample-t-test]</span>.
+| Variance | Statistic | Approximate null distribution |
+|---|---|---|
+| Known | $(\bar X-\mu_0)/(\sigma/\sqrt n)$ | $N(0,1)$ |
+| Unknown | $(\bar X-\mu_0)/(S/\sqrt n)$ | $N(0,1)$ |
 
-#### Case 1: Known Variance {.unnumbered}
-
-If the population variance $\sigma^2$ is **known**, the CLT gives the test statistic
-$$
-T = \frac{\bar{X} - \mu_0}{\sigma/\sqrt{n}}.
-$$
-
-Under $H_0$, and for sufficiently large $n$,
-$$
-T \;\overset{\text{approx.}}{\sim}\; \mathcal{N}(0,1),
-$$
-so we may directly apply the <span class="xref-no-num">[one-sample Z-test @def-one-sample-z-test]</span>.
-
-#### Case 2: Unknown Variance {.unnumbered}
-
-If the population variance $\sigma^2$ is **unknown**, we replace it with the <span class="xref-no-num">[sample variance @def-sample-variance]</span>:
-$$
-S^2 = \frac{1}{n-1}\sum_{i=1}^{n} (X_i - \bar{X})^2.
-$$
-
-This gives the statistic
-$$
-T = \frac{\bar{X} - \mu_0}{S/\sqrt{n}}.
-$$
-
-For large $n$, the studentised statistic has an approximate standard Normal distribution:
-
-$$
-T \;\overset{\text{approx.}}{\sim}\; \mathcal{N}(0,1).
-$$
-
-One may use Normal critical values directly. In practice, using **Student-$t_{n-1}$ critical values** is a conventional, slightly more conservative choice. For a non-Normal population this does not mean that $T$ has an exact $t$ distribution: the Normal and $t_{n-1}$ reference distributions simply become indistinguishable as $n$ grows.
+Use the Normal rejection rules from the <span class="xref-no-num">[Z-test @exm-one-sample-normal-known-var-test]</span>.
+:::
 
 ::: {.remark #rem-student-t-normal}
-#### Why do both approximations hold?
+### Normal and $t$ Critical Values
 
-- The CLT ensures that $\displaystyle \frac{\bar{X}-\mu_0}{\sigma/\sqrt{n}}$ is approximately normal.
-
-- The sample variance $S^2$ is a <span class="xref-no-num">[consistent estimator @prp-consistency-samplevariance]</span> of $\sigma^2$, so replacing $\sigma$ with $S$ does not change the asymptotic distribution.
-
-- The Student-$t$ distribution converges to the standard Normal distribution as $n \to \infty$, so using $t_{n-1}$ critical values is asymptotically equivalent.
-
-Thus,
-$$
-\frac{\bar{X} - \mu_0}{S/\sqrt{n}}
-\;\overset{d}{\longrightarrow}\; \mathcal{N}(0,1),
-$$
-for i.i.d. populations satisfying the stated finite-variance conditions.
+In the unknown-variance CLT test, $t_{n-1}$ critical values are also asymptotically valid because they approach the Normal critical values. An exact $t_{n-1}$ null distribution requires Normal observations.
 :::
 
+::: {.example #exm-test-of-proportions}
+### A Normal Approximation for a Proportion
 
-
-::: {.definition #def-clt-test}
-### CLT Approximate Tests for the Mean
-
-Let $X_1,\ldots,X_n$ be i.i.d. with unknown mean $\mu$ and finite variance $\mathrm{Var}[X_i] = \sigma^2 < \infty$.
-
-- **If the population variance $\sigma^2$ is known**, use the Z-statistic  
-  $$
-  T = \frac{\bar{X} - \mu_0}{\sigma/\sqrt{n}}
-  $$  
-  with $T \overset{\text{approx.}}{\sim} \mathcal{N}(0,1)$ under $H_0$.
-
-- **If the population variance is unknown**, use the plug-in statistic  
-  $$
-  T = \frac{\bar{X} - \mu_0}{S/\sqrt{n}},
-  $$  
-  which satisfies $T \overset{\text{approx.}}{\sim} \mathcal{N}(0,1)$ for large $n$. Normal or asymptotically equivalent $t_{n-1}$ critical values may be used.
-
-In both cases, one-sided or two-sided rejection regions are defined exactly as in the <span class="xref-no-num">[one-sample Z-test @def-one-sample-z-test]</span> or <span class="xref-no-num">[one-sample t-test @def-one-sample-t-test]</span>.
-:::
-
-
-
-::: {#exm-test-of-proportions}
-#### Binomial Test of Proportions (CLT Approximation)
-
-A conservation biologist is studying a population of a rare frog species. From previous long-term monitoring, it is believed that the proportion of frogs carrying a particular beneficial genetic marker is
-
-$$
-p_0 = 0.30.
-$$
-
-After a new conservation intervention, the biologist captures a random sample of $n = 200$ frogs and finds that $x = 76$ of them carry the marker.
-
-Assuming the observation $X = x$ arose from a $\mathrm{Binomial}(n, p)$ distribution, perform the test
-
-$$
-H_0 : p = 0.30,
-\qquad
-H_1 : p > 0.30,
-$$
-
-using an **approximate CLT-based test** at level $\alpha = 0.05$.
-
-```{=html}
-<details>
-<summary><strong>Solution</strong></summary>
-```
-For a Binomial sample,  
-$$
-X \sim \mathrm{Binomial}(n,p), \qquad \hat{p} = X/n.
-$$
-
----
-
-**Note:** The <span class="xref-no-num">[CLT @thm-clt]</span> applies directly to this setting because a Binomial random variable can be written as a sum of i.i.d. Bernoulli trials:
-$$
-X = \sum_{i=1}^n X_i, 
-\qquad 
-X_i \sim \mathrm{Bernoulli}(p).
-$$
-
-So, the sample proportion $\hat{p}$ is simply the **sample mean**,
-$$
-\hat{p} = \frac{1}{n}\sum_{i=1}^n X_i,
-$$
-and the true proportion $p$ is the **population mean** of the Bernoulli distribution.
-
-Therefore, by the CLT,
-$$
-\hat{p} 
-\;\overset{\text{approx.}}{\sim}\;
-\mathcal{N}\!\left(p,\; \frac{p(1-p)}{n}\right)
-\qquad \text{for large } n,
-$$
-and this approximation forms the basis of the **approximate Binomial test**.
-
----
-
-Under $H_0 : p = p_0$, the **CLT Z-statistic** is
-$$
-T
-= \frac{\hat{p} - p_0}{\sqrt{\,p_0(1-p_0)/n\,}}
-= \frac{\tfrac{76}{200} - 0.30}{\sqrt{0.30 \cdot 0.70 / 200}}.
-$$
-
-Compute the numerator:
-$$
-\hat{p} - p_0 = 0.38 - 0.30 = 0.08.
-$$
-
-Compute the denominator:
-$$
-\sqrt{\frac{0.30 \cdot 0.70}{200}}
-= \sqrt{0.00105}
-\approx 0.0324.
-$$
-
-Thus the observed statistic is
-$$
-T_{\text{obs}}
-= \frac{0.08}{0.0324}
-\approx 2.47.
-$$
-
-The approximation is reasonable under $H_0$ because $np_0=60$ and $n(1-p_0)=140$ are both comfortably large. The **random statistic** satisfies, approximately,
-$$
-T\mid H_0 \;\overset{\text{approx.}}{\sim}\; \mathcal{N}(0,1).
-$$
-
-**Decision**
-
-For a one-sided test with $\alpha = 0.05$, the rejection region is
-$$
-T > z_{0.95} \approx 1.645.
-$$
-
-Since
-$$
-T_{\text{obs}} \approx 2.47 > 1.645,
-$$
-we **reject** $H_0$ at the 5% level. The upper-tail $p$-value is approximately
-$$
-p=1-\Phi(2.47)\approx0.0068.
-$$
-
-**Conclusion**
-
-There is statistically significant evidence that the sampled population proportion exceeds the historical value $p_0=0.30$. The estimated difference is $0.38-0.30=0.08$, or eight percentage points. Whether that is biologically important requires subject-matter judgement, and attributing the change to the intervention requires an appropriate causal design rather than this test alone.
-
-**Assumption check.** The Binomial model also requires independent observations with a common marker probability and a sampling process representative of the target population.
-
-```{=html}
-</details>
-```
-
-:::
-
-#### Likelihood Ratio Test (Simple Null) {#sec-lrt}
-
-
-Previous tests (Z-tests, $t$-tests, CLT tests) required choosing a test statistic by hand. The **Likelihood Ratio Test** (LRT) instead gives a general rule for building hypothesis tests in regular parametric models.
-
-Suppose we observe data $\underline{x}$ from a statistical model with likelihood
-$$
-L(\theta ; \underline{x}) = f(\underline{x} \mid \theta),
-$$
-and we wish to test[^lrt]
-$$
-H_0 : \theta = \theta_0, \qquad H_1: \theta \neq \theta_0.
-$$
-
-The guiding idea is intuitive:
-
-> **If $H_0$ is true, then the likelihood at $\theta_0$ should be close to the maximum likelihood achievable over all $\theta$.**
-> 
-> **If the likelihood at $\theta_0$ is *much smaller*, the data are inconsistent with $H_0$.**
-
-We formalise this using the **likelihood ratio statistic**
-$$
-\lambda(\underline{x})=\frac{L(\theta_0 ; \underline{x})}{\displaystyle \max_{\theta \in \Theta} L(\theta ; \underline{x})}.
-$$
-Here:
-
-* The numerator is the likelihood under the null.
-* The denominator is the **maximum likelihood**, achieved at the **MLE** $\hat{\theta}_{\mathrm{MLE}}$.
-
-Thus we may write
-$$
-\lambda(\underline{x}) = \frac{L(\theta_0 ; \underline{x})}{L(\hat{\theta}_{\mathrm{MLE}} ; \underline{x})}, \qquad 0 \le \lambda(\underline{x}) \le 1.
-$$
-
-Small values of $\lambda(\underline{x})$ indicate that the data fit *much better* under some parameter value $\hat{\theta} \neq \theta_0$ than under the null. Thus, small $\lambda$ provides evidence against $H_0$.
-
-In practice, it is more convenient to work with the transformed statistic
-$$
-T = -2 \log \lambda(\underline{X}),
-$$
-because this has a simple **asymptotic distribution** under the null hypothesis:
-
-::: {#thm-wilks}
-
-### Wilks’ Theorem (large-sample behaviour, simple case)
-
-Under mild regularity conditions and assuming the null hypothesis  
-$$
-H_0 : \theta = \theta_0
-$$
-is true, the likelihood ratio test statistic
-$$
-T = -2 \log \lambda(\underline{x})
-$$
-satisfies, for large sample size $n$,
-$$
-T \;\overset{\text{approx.}}{\sim}\; \chi^2_{1}.
-$$
-
-That is, when testing a **single parameter value**, the LRT statistic has an
-approximate chi-squared distribution with **1 degree of freedom**, regardless
-of the underlying parametric model.
-
-:::
-
-
-::: {#def-lrt-simple .definition}
-
-#### Likelihood Ratio Test (simple null)
-
-Define the likelihood ratio statistic
-$$
-\lambda(\underline{x})
-= \frac{L(\theta_0 ; \underline{x})}{L(\hat{\theta}_{\mathrm{MLE}} ; \underline{x})},
-$$
-where the numerator is the likelihood under the null hypothesis and the denominator is 
-the maximum likelihood over all parameter values.
-
-We work with the transformed statistic
-$$
-T = -2 \log \lambda(\underline{x}).
-$$
-
-Under the simple null hypothesis $H_0 : \theta = \theta_0$, <span class="xref-no-num">[Wilks' theorem @thm-wilks]</span> states that, for large $n$:
-$$
-T \;\overset{\text{approx.}}{\sim}\; \chi^2_{1}.
-$$
-
-For a level-$\alpha$ test, we **reject** $H_0$ whenever
-$$
--2 \log \lambda(\underline{x}) > \chi^2_{1,\,1-\alpha},
-$$
-where $\chi^2_{1,\,1-\alpha}$ is the $(1-\alpha)$ quantile of the $\chi^2_1$ distribution.
-
-:::
-
-When performing a **LRT**, it is often convenient to use the following form of the test statistic:
-
-::: {#prp-lrt-test-statistic}
-#### Alternative Form of LRT Test Statistic
-
-Under $H_0$, it can be shown that the LRT test statistic $T = -2 \log \lambda(\underline{x})$ can be written as
-$$
-T = 2\left( \ell(\hat{\theta}_{\mathrm{MLE}} \,; \underline{x}) - \ell(\theta_0\, ; \underline{x})\right),
-$$
-where $\ell(\theta \,; \underline{x}) = \log L(\theta ; \underline{x})$ is the log-likelihood.
-:::
-
-::: {#prf-lrt-test-statistic .callout-note collapse="true"}
-#### Optional derivation
-
-We start from the definition of the likelihood ratio statistic
-$$
-\lambda(\underline{x})
-= \frac{L(\theta_0 ; \underline{x})}{L(\hat{\theta}_{\mathrm{MLE}} ; \underline{x})},
-$$
-where:
-
-- $L(\theta_0 ; \underline{x})$ is the likelihood under the null hypothesis $H_0 : \theta = \theta_0$;
-- $L(\hat{\theta}_{\mathrm{MLE}} ; \underline{x})$ is the maximum likelihood over all $\theta \in \Theta$.
-
-The LRT test statistic is defined as
-$$
-T = -2 \log \lambda(\underline{x}).
-$$
-
-Substitute the expression for $\lambda(\underline{x})$:
-$$
-\begin{align*}
-T
-&= -2 \log \left(
-\frac{L(\theta_0 ; \underline{x})}{L(\hat{\theta}_{\mathrm{MLE}} ; \underline{x})}
-\right) \\
-&= -2 \left[
-\log L(\theta_0 ; \underline{x})
-- \log L(\hat{\theta}_{\mathrm{MLE}} ; \underline{x})
-\right].
-\end{align*}
-$$
-Now define the **log-likelihood**
-$$
-\ell(\theta \,; \underline{x}) = \log L(\theta ; \underline{x}).
-$$
-
-In terms of $\ell$, we can rewrite $T$ as
-$$
-\begin{align*}
-T
-&= -2 \left[
-\ell(\theta_0 \,; \underline{x}) - \ell(\hat{\theta}_{\mathrm{MLE}} \,; \underline{x})
-\right] \\
-&= 2 \left[
-\ell(\hat{\theta}_{\mathrm{MLE}} \,; \underline{x}) - \ell(\theta_0 \,; \underline{x})
-\right].
-\end{align*}
-$$
-This is exactly the claimed alternative form:
-$$
-T = 2\left( \ell(\hat{\theta}_{\mathrm{MLE}} \,; \underline{x}) - \ell(\theta_0\, ; \underline{x})\right).
-$$
-
-:::
-
-
-::: {#exm-lrt-normal-mean}
-#### LRT for a Normal Mean (known variance)
-
-Suppose $X_1,\ldots,X_n$ are i.i.d.
-$$
-X_i \sim \mathcal{N}(\mu, \sigma^2),
-$$
-with **known** variance $\sigma^2$.
-
-We observe a sample with
-$$
-\bar{x} = 5.3, \qquad n = 20, \qquad \sigma^2 = 4.
-$$
-
-We wish to test
-$$
-H_0 : \mu = 5
-\qquad \text{vs.} \qquad
-H_1 : \mu \neq 5,
-$$
-using the **likelihood ratio test** at level $\alpha = 0.05$.
+Among $n=200$ sampled frogs, $x=76$ carry a genetic marker. Use a Normal approximation to the Binomial model to test $H_0:p=0.30$ against $H_1:p>0.30$ at the $5\%$ level.
 
 ```{=html}
 <details>
 <summary><strong>Solution</strong></summary>
 ```
 
-The likelihood for $\mu$ is
+Since a Binomial count is a sum of independent Bernoulli observations, the CLT gives the approximate null statistic
 $$
-L(\mu ; \underline{x})
-= \prod_{i=1}^n
-\frac{1}{\sqrt{2\pi\sigma^2}} \exp\left(
--\frac{(x_i - \mu)^2}{2\sigma^2}
-\right),
+Z=\frac{X/n-p_0}{\sqrt{p_0(1-p_0)/n}}.
 $$
-and the log-likelihood is
+Here $np_0=60$ and $n(1-p_0)=140$, supporting the Normal approximation. The observed value is
 $$
-\ell(\mu ; \underline{x}) = -\frac{n}{2} \log (2\pi \sigma^2) - \sum_{i=1}^n\frac{(x_i - \mu)^2}{2\sigma^2}.
+z_{\mathrm{obs}}=\frac{76/200-0.30}{\sqrt{0.30(0.70)/200}}
+\approx2.469.
 $$
-Expanding the quadratic, we have
-$$
-\ell(\mu ; \underline{x}) = -\frac{n}{2} \log (2\pi \sigma^2) - \frac{1}{2\sigma^2}\left(\sum_{i=1}^n x_i ^2  - 2 \mu n\bar{x} + n\mu^2 \right).
-$$
-
-The MLE is $\hat{\mu} = \bar{x}$, so
-$$
-L(\hat{\mu} ; \underline{x}) = L(\bar{x} ; \underline{x}),
-\qquad
-L(\theta_0 ; \underline{x}) = L(5 ; \underline{x}).
-$$
-
-The likelihood ratio statistic is
-$$
-\lambda(\underline{x})
-= \frac{L(5 ; \underline{x})}{L(\bar{x} ; \underline{x})}.
-$$
-
-For the normal model with known variance and using @prp-lrt-test-statistic, we have
-$$
-\begin{align*}
-T &= 2\left( \ell( \bar{x} \,; \underline{x}) - \ell(5\, ; \underline{x})\right) \\ 
-&= 2\left( -\frac{1}{2\sigma^2}(- 2 n \bar{x}^2 + n \bar{x}^2) + \frac{1}{2\sigma^2}(- 10 n \bar{x} + 25n) \right) \\
-&= \frac{n}{\sigma^2} \left( \bar{x}^2 - 10\bar{x} + 25 \right) \\
-&= \frac{n}{\sigma^2}(\bar{x} - 5)^2.
-\end{align*}
-$$
-Substitute the observed values:
-$$
-T_{\text{obs}}
-= \frac{20}{4}(5.3 - 5)^2
-= 5 \times 0.3^2
-= 5 \times 0.09
-= 0.45.
-$$
-
-In this particular Normal known-variance model,
-$$
-T=\left\{\frac{\bar X-5}{\sigma/\sqrt n}\right\}^2=Z^2,
-$$
-so $T\sim\chi^2_1$ under $H_0$ **exactly**. Wilks’ theorem supplies the corresponding approximation in more general models.
-
-More generally, under $H_0$ and for large $n$, Wilks’ theorem gives
-$$
-T \;\overset{\text{approx.}}{\sim}\; \chi^2_1.
-$$
-
-For a two-sided test at level $\alpha = 0.05$, the rejection region is
-$$
-T > \chi^2_{1,\,0.95} \approx 3.84.
-$$
-
-Since
-$$
-T_{\text{obs}} = 0.45 < 3.84,
-$$
-we **fail to reject** $H_0$ at the 5% level.
-
-**Conclusion.**
-There is no statistically significant evidence that the mean $\mu$ differs from $5$.
+At $5\%$, reject if $Z>1.645$. We reject: there is evidence that the population marker proportion exceeds $0.30$. The upper-tail $p$-value is approximately $0.0068$.
 
 ```{=html}
 </details>
 ```
-
 :::
 
 
-## Non-Examinable Hypothesis Tests
-
-Other courses develop two-sample $t$-tests for comparing means and $\chi^2$ contingency-table tests for association. They are signposted here for context but are not developed or examined in this module. The optional Wald material below shows how the same large-sample logic extends beyond sample means.
-
-
-### Asymptotic MLE Tests {#sec-mle-approx-test}
-
-In many models, the parameter of interest is not the mean of an i.i.d. sample, but rather a general parameter 
-$$
-\theta \in \Theta \subseteq \mathbb{R}.
-$$
-When we estimate $\theta$ using the maximum likelihood estimator (MLE) $\hat{\theta}_n$, the key tool is the **asymptotic normality of the MLE**.
-
-From @thm-asymp-mle, under standard regularity conditions,
-$$
-\sqrt{n}\,(\hat{\theta}_n - \theta_0)
-\;\overset{d}{\longrightarrow}\;
-\mathcal{N}\big(0,\; \mathcal{I}_1(\theta_0)^{-1}\big),
-$$
-where $\mathcal{I}_1(\theta_0)$ is the **Fisher information** of a single observation at the true parameter value.
-
-This yields an approximate hypothesis test for
-$$
-H_0 : \theta = \theta_0
-$$
-that closely parallels the CLT Z-test.
-
-Rewriting the asymptotic normality statement,
-$$
-\frac{\hat{\theta}_n - \theta_0}
-{\sqrt{\,\mathcal{I}_n(\theta_0)^{-1}\,}}
-\;\overset{\text{approx.}}{\sim}\;
-\mathcal{N}(0,1),
-$$
-which motivates the **Wald statistic**
-$$
-T \;=\;\frac{\hat{\theta}_n - \theta_0}{\sqrt{\mathcal{I}_n(\hat{\theta}_n)^{-1}}}.
-$$
-This uses the usual plug-in estimator of the asymptotic variance.
-
+### Asymptotic MLE Tests (not examinable) {#sec-mle-approx-test}
 
 ::: {#def-wald-test .definition}
-#### Wald Test
+### Wald Test
 
-Let 
+For a regular one-parameter model, the asymptotic Normal distribution of the MLE gives
 $$
-T \;=\;\frac{\hat{\theta}_n - \theta_0}{\sqrt{\mathcal{I}_n(\hat{\theta}_n)^{-1}}}.
+W=\frac{\hat\theta_n-\theta_0}
+{\sqrt{\mathcal I_n(\hat\theta_n)^{-1}}}
+\overset{\mathrm{approx.}}{\sim}N(0,1)
 $$
-be the **Wald statistic**.
-
-- **Two-sided test ($H_0 : \theta = \theta_0$ vs. $H_1 : \theta \neq \theta_0$):** Reject $H_0$ if  
-  $$
-  |T| > z_{1-\alpha/2}.
-  $$
-
-- **Upper one-sided test ($H_0 : \theta = \theta_0$ vs. $H_1 : \theta > \theta_0$):** Reject $H_0$ if  
-  $$
-  T > z_{1-\alpha}.
-  $$
-
-- **Lower one-sided test ($H_0 : \theta = \theta_0$ vs. $H_1 : \theta < \theta_0$):**   Reject $H_0$ if  
-  $$
-  T < z_{\alpha}.
-  $$
-
+under $H_0:\theta=\theta_0$. Here $\mathcal I_n$ is the expected Fisher information for the **whole sample**. Use the Normal rejection rules, with $W$ in place of $Z$.
 :::
 
-The Wald test is **asymptotically valid**, meaning that its size approaches $\alpha$ as $n \to \infty$.
+::: {.remark #rem-composite}
+### Composite Null Hypotheses (not examinable)
 
-The Wald test extends the <span class="xref-no-num">[one-sample Z-test @def-one-sample-z-test]</span> to regular parametric models where:
-
-1. you can compute the MLE $\hat{\theta}_n$,
-2. you can compute (or approximate) the Fisher information.
-
-
-For a composite null, the likelihood-ratio numerator is maximised over $\Theta_0$ rather than evaluated at a single point. Under suitable regularity conditions, the degrees of freedom equal the difference between the dimensions of the full and null parameter spaces; see the accompanying footnote.[^lrt]
-
-
-::: {.callout-tip .checkpoint .reader-only title="Chapter checkpoint" appearance="simple"}
-For a new problem, ask in order: What parameter is being tested? Are the hypotheses one- or two-sided? Which assumptions justify the null distribution? What is the observed effect and its standard error? What does the $p$-value say—and not say? A defensible conclusion answers all five questions.
+A composite null specifies a set of parameter values, such as $H_0:\mu\le\mu_0$. A level-$\alpha$ test controls the rejection probability at every null value. This chapter's examinable tests use simple nulls.
 :::
 
-## Chapter summary
+### Two-Sample Tests (not examinable) {#sec-two-sample-tests}
 
-- A level-$\alpha$ test controls false rejections under $H_0$; power describes detection under specified alternatives.
-- A $p$-value measures extremeness under the null model, not the probability that $H_0$ is true.
-- Exact Z and $t$ tests require their Normal-model assumptions, while CLT, Wald, and likelihood-ratio tests rely on large-sample approximations.
-- A defensible report gives the estimated effect, uncertainty, modelling assumptions, and decision rather than the decision alone.
+Suppose Malcolm measures eggshell thickness in two dinosaur species. He takes an independent random sample from each species and asks whether their population means differ. The hypotheses are $H_0:\mu_1-\mu_2=0$ and $H_1:\mu_1-\mu_2\ne 0$.
 
+If both populations are Normal with the same unknown variance, the **pooled two-sample $t$-test** compares the difference in sample means with its standard error. Let $n_i$, $\bar X_i$ and $S_i^2$ be the sample size, mean and variance for species $i$. Pool the two variance estimates and calculate
+$$
+S_p^2=\frac{(n_1-1)S_1^2+(n_2-1)S_2^2}{n_1+n_2-2},
+\qquad
+T=\frac{\bar X_1-\bar X_2}{S_p\sqrt{1/n_1+1/n_2}}.
+$$
+Under $H_0$, $T\sim t_{n_1+n_2-2}$ exactly. At level $\alpha$, reject if $|t_{\mathrm{obs}}|>t_{n_1+n_2-2,\,1-\alpha/2}$. If the population variances may differ, **Welch's two-sample $t$-test** uses the standard error $\sqrt{S_1^2/n_1+S_2^2/n_2}$ and approximate degrees of freedom.
 
+### Chi-Squared Contingency Table Tests (not examinable) {#sec-chi-squared-contingency-tests}
 
-[^general-hypothesis-testing]: In general, we can consider **hypothesis tests** of the form $H_0: \theta \in \Theta_0$, for some subset $\Theta_0 \subseteq \Theta$ of the parameter space $\Theta$. The alternative hypothesis is that $\theta$ belongs to the relative complement $H_1: \theta \in \Theta\setminus \Theta_0$. A test is called a **composite test** if $\Theta_0$ includes more than a single point.
+Recall the [table of sweet colours by shop](../part1/2-what-is-stats-inference.qmd#categorical-data). Do the two shops sell the same proportions of red, blue and green sweets? Under $H_0$, the colour proportions are the same in both shops. Under $H_1$, at least one proportion differs.
 
+Let $O_{ij}$ be the observed count in row $i$ and column $j$. Under $H_0$, the expected counts follow the overall proportions. For example, if $40$ of $100$ sweets are red and $30$ come from Shop A, we expect $30\times 40/100=12$ red sweets from Shop A. For an $r\times c$ table, **Pearson's chi-squared test** uses
+$$
+E_{ij}=\frac{(\text{row }i\text{ total})(\text{column }j\text{ total})}{\text{grand total}},
+\qquad
+X^2=\sum_{i=1}^{r}\sum_{j=1}^{c}\frac{(O_{ij}-E_{ij})^2}{E_{ij}}.
+$$
+With independent observations and sufficiently large expected counts, $X^2$ has an approximate $\chi^2_{(r-1)(c-1)}$ distribution under $H_0$. For three colours and two shops, there are $(3-1)(2-1)=2$ degrees of freedom. Reject in the upper tail, where the discrepancies between observed and expected counts are largest.
 
-[^accept-vs-fail-to-reject]: It is common to say “reject $H_0$” when the $p$-value is small, and “fail to reject $H_0$” otherwise. Both phrases should be interpreted with care: rejecting $H_0$ does **not** prove it is false, and failing to reject $H_0$ does **not** prove it is true. Instead, hypothesis testing provides a decision rule about whether the data are sufficiently inconsistent with $H_0$ at a chosen significance level.
+The same calculation tests **independence** when two categorical variables are recorded on each member of a single random sample. In that setting, $H_0$ states that the variables are independent.
 
-[^lrt]: In general, the LRT allows testing a **composite null**
-    $H_0 : \theta \in \Theta_0$
-    against a composite alternative
-    $H_1 : \theta \in \Theta \setminus \Theta_0$.
-    Wilks’ theorem states that, under suitable regularity conditions, the statistic
-    $$
-    -2 \log \lambda
-    $$
-    is **asymptotically** $\chi^2_{D - d}$, where $D = \dim(\Theta)$ is the dimension of the full parameter space and $d = \dim(\Theta_0)$ is the dimension of the null parameter space.
+## Chapter Summary
 
-    In this course, we consider only the **simple null** $H_0 : \theta = \theta_0$, which corresponds to $\dim(\Theta_0) = 0$.
-    If the model has $D$ parameters, then the LRT statistic is therefore **asymptotically** $\chi^2_D$ under $H_0$.
+- A test compares the observed statistic with its distribution under $H_0$.
+- The significance level controls the chance of a false positive. Power at an alternative is the chance of detecting that departure across repeated samples.
+- A $p$-value is the probability, under $H_0$, of a result at least as extreme as the one observed. The alternative determines which tail or tails to count in the Normal mean test.
+- The known-variance Normal $Z$-test is exact. Its two-sided likelihood-ratio test has $D=Z^2\sim\chi^2_1$ exactly; general likelihood-ratio tests use an asymptotic calibration under regularity conditions.
+- State the decision and its meaning in context, including the direction of any evidence.
 
-## Practice questions {.unnumbered}
+## Practice Questions {.unnumbered}
 
-- [Questions involving Chapter 9](../../appendix/question-bank.html?chapter=9&coverage=chapter#question-chapter-filters).
-- [Everything covered by the end of Chapter 9](../../appendix/question-bank.html?chapter=9&coverage=upto#question-chapter-filters).
-
-Some questions combine chapters. Their labels show when the **whole question**
-is covered; the cumulative link includes only questions covered so far. You can
-further narrow either list by topic tags and difficulty.
+- **Normal $Z$-test:** the known-variance parts of <span class="xref-no-num">[Tensile Strength @q-normal-z-t1]</span>.
+- **Errors, interpretation and power:** <span class="xref-no-num">[Power and Errors @q-concepts-power-errors]</span>.
+- **Likelihood-ratio tests:** <span class="xref-no-num">[Poisson data @q-lrt-weather]</span> and <span class="xref-no-num">[Exponential data @q-lrt-lifespan]</span>.
+- [All Chapter 9 questions](../../appendix/question-bank.html?chapter=9&coverage=chapter#question-chapter-filters), including the non-examinable reference tests.

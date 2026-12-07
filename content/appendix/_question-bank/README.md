@@ -21,6 +21,12 @@ Chapter numbers follow the ten main chapters in `_quarto.yml`. The displayed
 names are in `chapterCatalog` in `../question-bank.qmd`. The native chapter and
 coverage selectors combine with the existing tag and difficulty filters.
 
+For a hypothesis-testing question, include the `hypothesis-test` tag and one
+of `examinable`, `partly-examinable` or `non-examinable`. Put the matching
+bold label directly below the question title. For mixed questions, identify
+the examinable parts there. Only fully examinable testing questions are
+eligible for generated practice papers.
+
 Chapter-ending links use `?chapter=N&coverage=chapter` for relevant questions or
 `?chapter=N&coverage=upto` for cumulative practice, with
 `#question-chapter-filters` to land at the controls. Selection is retained in the

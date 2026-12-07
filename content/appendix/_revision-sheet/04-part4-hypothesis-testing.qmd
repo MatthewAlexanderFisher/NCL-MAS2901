@@ -7,8 +7,11 @@
 
 - State $H_0$ and the one- or two-sided $H_1$ before choosing a rejection tail;
   distinguish a level, the actual size, Type I error, Type II error and power.
-- Select an exact $z$ or $t$ test, a CLT test, or a likelihood-ratio test from the
-  model and assumptions, then use the matching null distribution.
+- Carry out a known-variance Normal $Z$-test or a likelihood-ratio test, using
+  the null distribution justified by the model and assumptions.
+- Explain why the Normal known-variance likelihood-ratio statistic has an
+  exact $\chi^2_1$ distribution, while general likelihood-ratio tests use an
+  asymptotic calibration under regularity conditions.
 - Report the statistic, rejection rule or $p$-value, decision and a cautious
   contextual conclusion. "Fail to reject" never means "accept" or "prove."
 - Interpret a $p$-value as a null-model tail probability, not as
@@ -145,7 +148,7 @@ be smaller.
 ::: {.smaller-table}
 | Location | Description | Link |
 |----------|-------------|-------|
-| Examples | A Terrible Hypothesis Test | @exm-bad-test-statistic|
+| Examples | Rejection cutoffs for one eggshell and for the sample mean | @exm-bad-test-statistic |
 
 
 : {tbl-colwidths="[17, 70, 13]"}
@@ -240,7 +243,8 @@ Thus the power function summarises the performance of a test across all possible
 ::: {.smaller-table}
 | Location | Description | Link |
 |----------|-------------|-------|
-| Examples | The Power of a Terrible Hypothesis Test | @exm-bad-test-statistic-power|
+| Examples | Normal test: power at an alternative mean | @exm-normal-test-power |
+| Examples | Comparing power using one eggshell or all 25 | @exm-bad-test-statistic |
 
 
 : {tbl-colwidths="[17, 70, 13]"}
@@ -260,7 +264,7 @@ Be able to perform <span class="xref-no-num">[One-Sample Z tests @def-one-sample
 
 **Assumptions and Setup**
 
-- The <span class="xref-no-num">[One-Sample t test @def-one-sample-t-test]</span> assumes we have i.i.d. *normally distributed data*
+- The <span class="xref-no-num">[One-Sample Z test @def-one-sample-z-test]</span> assumes we have i.i.d. *normally distributed data*
   $$
   X_1,\ldots, X_n \overset{i.i.d.}{\sim} \mathcal{N}(\mu, \sigma^2)
   $$
@@ -318,9 +322,9 @@ Given $H_0 : \mu = \mu_0$ and a chosen  <span class="xref-no-num">[one-sided or 
 ::: {.smaller-table}
 | Location | Description | Link |
 |----------|-------------|-------|
-| Question Bank | Tensile Strength, two-sided Z-test and t-test | <span class="xref-no-num">[Link @q-normal-z-t1]</span> |
-| Question Bank | Sodium Content, one-sided Z-test and t-test | <span class="xref-no-num">[Link @q-normal-z-t-onesided-left]</span> |
-| Question Bank | VO$_2$ Max, one-sided Z-test and t-test | <span class="xref-no-num">[Link @q-normal-z-t-onesided]</span> |
+| Question Bank | Tensile Strength: known-variance Z-test parts only | <span class="xref-no-num">[Link @q-normal-z-t1]</span> |
+| Question Bank | Sodium Content: known-variance Z-test parts only | <span class="xref-no-num">[Link @q-normal-z-t-onesided-left]</span> |
+| Question Bank | VO$_2$ Max: known-variance Z-test parts only | <span class="xref-no-num">[Link @q-normal-z-t-onesided]</span> |
 | Examples | Eggshell thickness, Z-test | @exm-dino-egg-z-test-known-var|
 
 
@@ -332,248 +336,47 @@ Given $H_0 : \mu = \mu_0$ and a chosen  <span class="xref-no-num">[one-sided or 
 
 
 <div class="revision-entry">
-<div class="revision-header" role="button" tabindex="0" aria-expanded="false" aria-controls="rev-t-test">
-<span class="toggle-icon" aria-hidden="true"></span>
-<span class="revision-topic">
-Be able to perform <span class="xref-no-num">[One-Sample t tests @def-one-sample-t-test]</span>
-</span>
-</div>
-
-<div class="revision-content" id="rev-t-test" hidden>
-
-**Assumptions and Setup**
-
-- The <span class="xref-no-num">[One-Sample Z test @def-one-sample-z-test]</span> assumes we have i.i.d. *normally distributed data*
-  $$
-  X_1,\ldots, X_n \overset{i.i.d.}{\sim} \mathcal{N}(\mu, \sigma^2)
-  $$
-  with variance $\sigma^2$ **unknown**.
-
-- It tests $H_0 : \mu = \mu_0$ against either a <span class="xref-no-num">[one-sided or two-sided alternative @def-one-two-sided-tests]</span> 
-
-- Uses the test statistic
-  $$
-  T = \frac{\bar{X} - \mu_0}{S/\sqrt{n}},
-  $$
-  where $S^2$ is the <span class="xref-no-num">[sample variance @def-sample-variance]</span>.
-
-- Under $H_0$, the test statistic $T\sim t_{n-1}$ is Student-$t$ distributed with $n-1$ degrees of freedom. 
-  - **Note:** $n$ is the number of data points.
-
----
-
-**Performing the Test**
-
-Given $H_0 : \mu = \mu_0$ and a chosen  <span class="xref-no-num">[one-sided or two-sided alternative @def-one-two-sided-tests]</span> $H_1$, the level-$\alpha$ test proceeds as follows:
-
-1. **Compute the observed test statistic**
-  $$
-  T_{\mathrm{obs}}
-  = \frac{\bar{x} - \mu_0}{s/\sqrt{n}},
-  $$
-  where $s = \sqrt{\frac{1}{n-1}\sum_{i=1}^n (x_i - \bar{x})^2}$ is the square root of the **observed** <span class="xref-no-num">[sample variance @def-sample-variance]</span>.
-
-1. **Apply the rejection rule** according to the form of $H_1$:
-
-  - **Two-sided test ($H_1 : \mu \neq \mu_0$):** Reject $H_0$ if  
-    $$
-    |T_{\mathrm{obs}}| > t_{n-1, \, 1-\alpha/2}.
-    $$
-
-  - **Upper one-sided test ($H_1 : \mu > \mu_0$):** Reject $H_0$ if  
-    $$
-    T_{\mathrm{obs}} > t_{n-1, \, 1-\alpha}.
-    $$
-
-  - **Lower one-sided test ($H_1 : \mu < \mu_0$):** Reject $H_0$ if  
-    $$
-    T_{\mathrm{obs}} < t_{n-1,\, \alpha}.
-    $$
-
-</div>
-</div>
-
-<details class="practice-details">
-<summary><em>One-sample t-tests — Practice Questions</em></summary>
-
-::: {.smaller-table}
-| Location | Description | Link |
-|----------|-------------|-------| 
-| Question Bank | Tensile Strength, two-sided Z-test and t-test | <span class="xref-no-num">[Link @q-normal-z-t1]</span> |
-| Question Bank | Sodium Content, one-sided Z-test and t-test | <span class="xref-no-num">[Link @q-normal-z-t-onesided-left]</span> |
-| Question Bank | VO$_2$ Max, one-sided Z-test and t-test | <span class="xref-no-num">[Link @q-normal-z-t-onesided]</span> |
-| Examples | Eggshell thickness, t-test | @exm-dino-egg-t-test-unknown-var|
-
-
-: {tbl-colwidths="[17, 70, 13]"}
-:::
-
-</details>
-
-<div class="revision-entry">
-<div class="revision-header" role="button" tabindex="0" aria-expanded="false" aria-controls="rev-clt-test">
-<span class="toggle-icon" aria-hidden="true"></span>
-<span class="revision-topic">
-Be able to perform <span class="xref-no-num">[approximate CLT-based tests for the mean @def-clt-test]</span>.
-</span>
-</div>
-
-<div class="revision-content" id="rev-clt-test" hidden>
-
-**Assumptions and Setup**
-
-- The <span class="xref-no-num">[approximate CLT-based tests for the mean @def-clt-test]</span> may be applied when we have i.i.d. data from a distribution satisfying the finite-variance CLT conditions:
-  $$
-  X_1,\ldots, X_n \overset{\text{i.i.d.}}{\sim} \mathrm{Distribution}(\theta),
-  $$
-  where $\mathrm{Var}(X_i) = \sigma^2$ may be either **known** or **unknown**.
-
-- We write $\mu = \mathrm{E}[X_i]$ and $\sigma^2 = \mathrm{Var}(X_i)$.  
-  - **Note:** Although the distribution is parameterised by $\theta$, the parameter $\theta$ does **not necessarily** coincide with the population mean $\mu$.
-
-- The test relies on the fact that, by the <span class="xref-no-num">[CLT @def-clt-test]</span>, for *large* $n$, we have
-  $$
-  \bar{X} \overset{\text{approx.}}{\sim} \mathcal{N}\left(\mu,\frac{\sigma^2}{n}\right),
-  $$
-  provided the finite-variance CLT conditions hold. The required sample size
-  depends on features such as skewness and tail weight; there is no universal
-  cutoff.
-
-- It tests $H_0 : \mu = \mu_0$ against either a <span class="xref-no-num">[one-sided or two-sided alternative @def-one-two-sided-tests]</span> 
-
-- The test statistic is either:
-  - **Known variance**
-    $$
-    T = \frac{\bar{X} - \mu_0}{\sigma/\sqrt{n}},
-    $$
-  - **Unknown variance**
-    $$
-    T = \frac{\bar{X} - \mu_0}{S/\sqrt{n}},
-    $$
-    where $S^2$ is the <span class="xref-no-num">[sample variance @def-sample-variance]</span>.
-
-- In both the known- and unknown-variance cases, for large $n$ and under $H_0$, the test statistic
-  $$
-  T \;\overset{\text{approx.}}{\sim}\; \mathcal{N}(0,1)
-  $$
-  is **approximately standard normal**.
-
-- **Note:**  
-  - In the *unknown variance* case, the test statistic may also be approximated by a Student-$t$ distribution with $n-1$ degrees of freedom. This is still an approximation unless the underlying data are exactly normal.  
-  - For the exam, it is sufficient to **always use the $\mathcal{N}(0,1)$ approximation** for these CLT-based tests.
-
----
-
-**Performing the Test**
-
-Given $H_0 : \mu = \mu_0$ and a chosen  <span class="xref-no-num">[one-sided or two-sided alternative @def-one-two-sided-tests]</span> $H_1$, the level-$\alpha$ test proceeds as follows:
-
-1. **Compute the observed test statistic:** Depending on whether the variance is *known* or *unknown*:
-  $$
-  T_{\mathrm{obs}}
-  = \frac{\bar{x} - \mu_0}{\sigma/\sqrt{n}}, \qquad T_{\mathrm{obs}} = \frac{\bar{x} - \mu_0}{s/\sqrt{n}},
-  $$
-  where $s = \sqrt{\frac{1}{n-1}\sum_{i=1}^n (x_i - \bar{x})^2}$ is the square root of the **observed** <span class="xref-no-num">[sample variance @def-sample-variance]</span>.
-
-1. **Apply the rejection rule** according to the form of $H_1$:
-
-  - **Two-sided test ($H_1 : \mu \neq \mu_0$):** Reject $H_0$ if  
-    $$
-    |T_{\mathrm{obs}}| > z_{1-\alpha/2}.
-    $$
-
-  - **Upper one-sided test ($H_1 : \mu > \mu_0$):** Reject $H_0$ if  
-    $$
-    T_{\mathrm{obs}} > z_{1-\alpha}.
-    $$
-
-  - **Lower one-sided test ($H_1 : \mu < \mu_0$):** Reject $H_0$ if  
-    $$
-    T_{\mathrm{obs}} < z_{\alpha}.
-    $$
-
-</div>
-</div>
-
-<details class="practice-details">
-<summary><em>CLT tests for the mean — Practice Questions</em></summary>
-
-::: {.smaller-table}
-| Location | Description | Link | 
-|----------|-------------|-------|
-| Question Bank | Binomial, CLT approximate test | <span class="xref-no-num">[Link @q-clt-hypothesis-bin1]</span> |
-| Question Bank | Poisson, CLT approximate test I | <span class="xref-no-num">[Link @q-clt-hypothesis-pois1]</span> |
-| Question Bank | Poisson, CLT approximate test II | <span class="xref-no-num">[Link @q-clt-hypothesis-pois2]</span> |
-| Question Bank | Exponential, CLT approximate test | <span class="xref-no-num">[Link @q-clt-hypothesis-exp1]</span> |
-| Examples | Binomial test of proportions, CLT approximate test | @exm-test-of-proportions|
-
-
-: {tbl-colwidths="[17, 70, 13]"}
-:::
-
-</details>
-
-<div class="revision-entry">
 <div class="revision-header" role="button" tabindex="0" aria-expanded="false" aria-controls="rev-lrt">
 <span class="toggle-icon" aria-hidden="true"></span>
 <span class="revision-topic">
-Be able to perform <span class="xref-no-num">[Likelihood Ratio Tests @def-lrt-simple]</span> (with a **simple null hypothesis**).
+Carry out a <span class="xref-no-num">[likelihood-ratio test @def-lrt-simple]</span> with a **simple null hypothesis**.
 </span>
 </div>
 
 <div class="revision-content" id="rev-lrt" hidden>
 
-**Assumptions and Setup**
+**Assumptions and setup**
 
-- The <span class="xref-no-num">[Likelihood Ratio Test @def-lrt-simple]</span> may be applied when we have i.i.d. data from **any** distribution:
-  $$
-  X_1,\ldots, X_n \overset{\text{i.i.d.}}{\sim} \mathrm{Distribution}(\theta).
-  $$
+For a model with one unknown parameter, consider $H_0:\theta=\theta_0$ against $H_1:\theta\ne\theta_0$. The likelihood ratio compares the <span class="xref-no-num">[likelihood @def-likelihood]</span> at the null value with its maximum over the full parameter space. For observed data $\underline{x}$,
+$$
+\Lambda(\underline{x})=
+\frac{L(\theta_0;\underline{x})}
+     {L(\hat{\theta}_{\textrm{MLE}};\underline{x})},
+$$
+where $\hat{\theta}_{\textrm{MLE}}$ is the maximum likelihood estimate.
 
-- It tests $H_0 : \theta = \theta_0$ against the two-sided alternative $H_1: \theta \neq \theta_0$. 
+For the random sample $\underline{X}$, the <span class="xref-no-num">[test statistic @prp-lrt-test-statistic]</span> is
+$$
+D=-2\log\Lambda(\underline{X})
+=2\{\ell(\hat{\theta}_{\textrm{MLE}};\underline{X})-
+       \ell(\theta_0;\underline{X})\},
+$$
+where $\ell=\log L$ is the <span class="xref-no-num">[log-likelihood @def-log-likelihood]</span>. A small likelihood ratio gives a large $D$ and hence evidence against $H_0$.
 
-- The test statistic is
-  $$
-  T = -2 \log \lambda(\underline{X}),
-  $$
-  where
-  $$
-  \lambda(\underline{X}) = \frac{L(\theta_0; \underline{X})}{L(\hat{\theta}_{\mathrm{MLE}}; \underline{X})} 
-  $$
-  and $L(\theta; \underline{X})$ is the  <span class="xref-no-num">[likelihood function @def-likelihood]</span>.
-
-- A <span class="xref-no-num">[convenient form @prp-lrt-test-statistic]</span> of the test statistic is:
-  $$
-  T = 2\left( \ell(\hat{\theta}_{\mathrm{MLE}} \,; \underline{X}) - \ell(\theta_0\, ; \underline{X})\right),
-  $$
-  where $\ell(\theta; \underline{X})$ is the <span class="xref-no-num">[log likelihood function @def-log-likelihood]</span>.
-
-- By <span class="xref-no-num">[Wilks' theorem @thm-wilks]</span>, for *large* $n$, the test statistic is
-  $$
-  T \; \overset{\text{approx.}}{\sim} \; \chi^2_1,
-  $$
-  approximately $\chi^2_1$ distributed.
+- In a regular one-parameter model, <span class="xref-no-num">[Wilks' theorem @thm-wilks]</span> gives $D\overset{\mathrm{approx.}}{\sim}\chi^2_1$ under $H_0$ for large $n$.
+- For independent Normal observations with known variance, $D=n(\bar X-\mu_0)^2/\sigma^2=Z^2$. Under $H_0$, $Z\sim N(0,1)$ exactly, so $D\sim\chi^2_1$ **exactly** for every sample size.
 
 ---
 
-**Performing the Test**
+**Performing the test**
 
-Given $H_0 : \theta = \theta_0$ and the two-sided alternative $H_1: \theta \neq \theta_0$, the level-$\alpha$ test proceeds as follows:
-
-1. **Compute the observed test statistic:**
-  $$
-  T_{\mathrm{obs}} = 2\left( \ell(\hat{\theta}_{\mathrm{MLE}} \,; \underline{x}) - \ell(\theta_0\, ; \underline{x})\right),
-  $$
-  This can be *broken down into* substeps:
-   1. Compute the log-likelihood function $\ell(\theta; \underline{x})$
-   2. Compute the MLE $\hat{\theta}_{\mathrm{MLE}}$ using the observed data $\underline{x}$.
-   3. Plug both the null $\theta = \theta_0$ and MLE $\theta = \theta_{\mathrm{MLE}}$ into $\ell(\theta; \underline{x})$ and compute the test statistic.
-  
-1. **Apply the rejection rule:** We Reject $H_0$ if  
-  $$
-  T_{\mathrm{obs}} > \chi^2_{1,\,1-\alpha}
-  $$
-  where $\chi^2_{1,\,1-\alpha}$ is the $(1-\alpha)$ quantile of the $\chi^2_1$ distribution.
+1. Write down the log-likelihood $\ell(\theta;\underline{x})$ and find its maximiser $\hat{\theta}_{\textrm{MLE}}$.
+2. Evaluate the log-likelihood at the MLE and at the null value to obtain
+   $$
+   D_{\mathrm{obs}}=2\{\ell(\hat{\theta}_{\textrm{MLE}};\underline{x})-
+                        \ell(\theta_0;\underline{x})\}.
+   $$
+3. Reject $H_0$ if $D_{\mathrm{obs}}>\chi^2_{1,1-\alpha}$, the $(1-\alpha)$ quantile of the $\chi^2_1$ distribution. Give the conclusion in context.
 
 </div>
 </div>

@@ -14,7 +14,7 @@ By the end of this chapter, you should be able to:
 - interpret posterior probability statements about a parameter;
 - distinguish a credible interval from a confidence interval;
 - explain why many credible sets can contain the same posterior probability; and
-- construct and interpret a highest-density region in simple cases.
+- explain what makes a credible interval a highest density interval (HDI).
 :::
 
 ## The Bayesian perspective
@@ -39,6 +39,8 @@ When $C_\alpha$ is connected, we call it a **credible interval**. For discrete $
 :::
 
 For a continuous posterior distribution, there are generally infinitely many valid $(1-\alpha)$ credible sets, and often many credible intervals.
+
+One choice is an **equal-tailed interval**. For a $95\%$ equal-tailed interval, use the 2.5th and 97.5th posterior percentiles as the endpoints. This leaves $2.5\%$ of the posterior probability in each tail.
 
 ::: {.content-visible unless-format="pdf"}
 
@@ -82,11 +84,44 @@ Decide whether each statement describes a $95\%$ confidence interval or a $95\%$
 The first is Bayesian; the second is frequentist. Numerically identical endpoints do not make the interpretations identical.
 :::
 
+::: {.example #exm-credible-interval-coin}
+### An equal-tailed credible interval for the coin
+
+In @exm-biased-coin, we observed one head in five tosses. With a uniform prior, the posterior distribution for the coin's probability of heads, $\theta$, was $\mathrm{Beta}(2,5)$. Some posterior quantiles are given below.
+
+| Posterior percentile | 2.5th | 5th | 95th | 97.5th |
+|:--|--:|--:|--:|--:|
+| Value of $\theta$ | 0.043 | 0.063 | 0.582 | 0.641 |
+
+Use the table to report a $95\%$ equal-tailed credible interval for $\theta$ and interpret it in context.
+
+```{=html}
+<details>
+<summary><strong>Solution</strong></summary>
+```
+
+Splitting the remaining $5\%$ equally leaves $2.5\%$ in each tail. We therefore use the 2.5th and 97.5th percentiles, giving the interval $[0.043,\,0.641]$ to three decimal places.
+
+Given the five tosses, the Binomial model and the uniform prior, there is approximately $95\%$ posterior probability that this coin's probability of heads lies between $0.043$ and $0.641$.
+
+```{=html}
+</details>
+```
+:::
+
 ## Highest Density Intervals
+
+::: {.callout-warning #wrn-nonexaminable-hdi-calculations}
+### Non-Examinable Content
+
+You will only be examined on defining and interpreting credible sets and HDIs, and on using supplied posterior quantiles to report an equal-tailed credible interval.
+
+Deriving HDI endpoints analytically, as in the Beta and Normal examples below, is **not examinable**.
+:::
 
 ::: {#def-hdi}
 ### Highest Density Region (HDR)
-A $100(1-\alpha)\%$ **highest density region (HDR)** for $\theta$ is the region
+A $100(1-\alpha)\%$ **highest density region (HDR)** is a credible set in which every included value has posterior density at least as high as every excluded value. We can express this using a density threshold $\gamma$,
 
 $$
 C_\alpha = \{\theta :~ \pi(\theta \mid \underline{x}) \geq \gamma \},
@@ -126,7 +161,7 @@ $$
 
 
 ::: {.example #exm-hdi-beta}
-### Beta HDI
+### Beta HDI, non-examinable calculation
 
 Suppose that the posterior distribution for $\theta$ is a $\mathrm{Beta}(1,24)$ distribution, with probability density function
 
@@ -181,7 +216,7 @@ For example, the $95\%$ HDI is approximately $[0,0.117]$. Conditional on the mod
 
 
 ::: {.example #exm-hdi-normal}
-### Normal HDI 
+### Normal HDI, non-examinable calculation
 
 Suppose we have a random sample $\underline{x}$ from a $\mathcal{N}(\mu,1/\tau)$ distribution (where $\tau$ is known).  
 
@@ -234,7 +269,7 @@ In @exm-normal-ci-known-var, $n=30$, $\bar{x}=161.72$ cm and the sampling varian
 $$
 \mu\sim\mathcal N(160,25).
 $$
-Find the posterior distribution and a $95\%$ credible interval.
+Find the posterior distribution and a $95\%$ equal-tailed credible interval. Interpret the interval in context.
 
 ```{=html}
 <details>
